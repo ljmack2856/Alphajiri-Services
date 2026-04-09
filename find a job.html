@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find a Job | AlphajiriServices</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+  <style>
+    /* ══ FIND A JOB PAGE ══ */
+
+    /* Hero — full bleed image */
+    .faj-hero {
+      position: relative;
+      min-height: 88vh;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      background: #0f172a;
+    }
+    .faj-hero-bg {
+      position: absolute; inset: 0;
+      background-image: url('images/providers.webp');
+      background-size: cover;
+      background-position: center top;
+    }
+    .faj-hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(0,0,0,0.15) 0%,
+        rgba(0,0,0,0.35) 40%,
+        rgba(0,0,0,0.75) 100%
+      );
+    }
+    .faj-hero-content {
+      position: relative; z-index: 2;
+      padding: 0 2rem 4.5rem;
+      max-width: 900px;
+    }
+    .faj-hero-eyebrow {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      font-size: 0.72rem; font-weight: 800;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      padding: 0.3rem 0.9rem; border-radius: 999px;
+      margin-bottom: 1.5rem;
+    }
+    .faj-hero-content h1 {
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 900; color: #ffffff;
+      line-height: 1.08; margin-bottom: 1.5rem;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    .faj-hero-content h1 span { color: #60a5fa; }
+    .faj-hero-buttons {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+    }
+    .faj-btn-primary {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: #2563eb; color: #fff;
+      padding: 0.9rem 2rem; border-radius: 999px;
+      font-weight: 800; font-size: 1rem; text-decoration: none;
+      box-shadow: 0 8px 28px rgba(37,99,235,0.5);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .faj-btn-primary:hover { transform: translateY(-3px); box-shadow: 0 14px 36px rgba(37,99,235,0.6); }
+    .faj-btn-ghost {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(8px);
+      color: #fff; padding: 0.9rem 2rem; border-radius: 999px;
+      font-weight: 700; font-size: 1rem; text-decoration: none;
+      border: 1.5px solid rgba(255,255,255,0.35);
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .faj-btn-ghost:hover { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.6); }
+
+    /* ── Stats bar ── */
+    .faj-stats {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 1.75rem 1.5rem;
+    }
+    .faj-stats-inner {
+      max-width: 900px; margin: 0 auto;
+      display: flex; flex-wrap: wrap;
+      justify-content: space-around; gap: 1.5rem;
+    }
+    .faj-stat { text-align: center; }
+    .faj-stat-num { font-size: 2rem; font-weight: 900; color: var(--primary); display: block; line-height: 1; }
+    .faj-stat-lbl { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-top: 0.25rem; }
+
+    /* ── How it works ── */
+    .faj-hiw {
+      padding: 5rem 1.5rem;
+      background: var(--bg-secondary);
+    }
+    .faj-hiw-inner { max-width: 1100px; margin: 0 auto; }
+    .faj-section-header {
+      text-align: center; margin-bottom: 3rem;
+    }
+    .faj-section-header .tag {
+      display: inline-block;
+      background: rgba(37,99,235,0.1); color: var(--primary);
+      font-size: 0.72rem; font-weight: 800;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 0.28rem 0.85rem; border-radius: 999px;
+      margin-bottom: 0.85rem;
+    }
+    .faj-section-header h2 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 900; color: var(--text); margin-bottom: 0.5rem;
+    }
+    .faj-section-header p { color: var(--text-muted); font-size: 0.95rem; max-width: 480px; margin: 0 auto; }
+
+    .faj-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+    }
+    .faj-step {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px; padding: 2rem 1.75rem;
+      text-align: center;
+      transition: transform 0.25s, box-shadow 0.25s;
+      position: relative; overflow: hidden;
+    }
+    .faj-step::before {
+      content: "";
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, #2563eb, #60a5fa);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.3s;
+    }
+    .faj-step:hover { transform: translateY(-5px); box-shadow: 0 20px 50px rgba(0,0,0,0.1); }
+    .faj-step:hover::before { transform: scaleX(1); }
+    .faj-step-num {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #60a5fa);
+      color: #fff; font-weight: 900; font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1.25rem;
+      box-shadow: 0 6px 20px rgba(37,99,235,0.35);
+    }
+    .faj-step h3 { font-size: 1rem; font-weight: 800; color: var(--text); margin-bottom: 0.5rem; }
+    .faj-step p  { font-size: 0.875rem; color: var(--text-muted); line-height: 1.6; margin: 0; }
+
+    /* ── Benefits ── */
+    .faj-benefits {
+      padding: 5rem 1.5rem;
+      background: var(--bg);
+    }
+    .faj-benefits-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+    }
+    @media (max-width: 768px) { .faj-benefits-inner { grid-template-columns: 1fr; gap: 2.5rem; } }
+    .faj-benefits-text h2 {
+      font-size: clamp(1.7rem, 3.5vw, 2.4rem);
+      font-weight: 900; color: var(--text); margin-bottom: 1rem;
+    }
+    .faj-benefits-text h2 span {
+      background: linear-gradient(90deg, #2563eb, #60a5fa);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .faj-benefits-text p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.75; margin-bottom: 2rem; }
+    .faj-benefit-list { display: flex; flex-direction: column; gap: 1rem; }
+    .faj-benefit-item {
+      display: flex; gap: 1rem; align-items: flex-start;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 1rem 1.25rem;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .faj-benefit-item:hover { border-color: var(--primary); transform: translateX(4px); }
+    .faj-bi-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: rgba(37,99,235,0.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; flex-shrink: 0;
+    }
+    .faj-bi-text strong { display: block; font-size: 0.9rem; color: var(--text); margin-bottom: 0.2rem; }
+    .faj-bi-text span   { font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; }
+    .faj-benefits-visual {
+      background: linear-gradient(135deg, #0f172a, #1e3a5f);
+      border-radius: 24px; padding: 2.5rem;
+      box-shadow: 0 32px 64px rgba(0,0,0,0.25);
+      position: relative; overflow: hidden;
+    }
+    .faj-benefits-visual::before {
+      content: "";
+      position: absolute; width: 250px; height: 250px;
+      background: radial-gradient(circle, rgba(37,99,235,0.3) 0%, transparent 70%);
+      top: -60px; right: -60px; border-radius: 50%;
+    }
+    .faj-earnings-preview { position: relative; z-index: 1; }
+    .faj-earnings-preview h4 { color: #94a3b8; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.5rem; }
+    .faj-earnings-amount { font-size: 2.8rem; font-weight: 900; color: #fff; margin-bottom: 0.25rem; }
+    .faj-earnings-sub { color: #64748b; font-size: 0.82rem; margin-bottom: 2rem; }
+    .faj-earnings-bars { display: flex; flex-direction: column; gap: 0.75rem; }
+    .faj-bar-row { display: flex; align-items: center; gap: 0.75rem; }
+    .faj-bar-label { font-size: 0.78rem; color: #94a3b8; width: 80px; flex-shrink: 0; }
+    .faj-bar-track {
+      flex: 1; height: 8px; background: rgba(255,255,255,0.08);
+      border-radius: 999px; overflow: hidden;
+    }
+    .faj-bar-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #2563eb, #60a5fa);
+    }
+    .faj-bar-val { font-size: 0.78rem; color: #60a5fa; font-weight: 700; width: 50px; text-align: right; flex-shrink: 0; }
+
+    /* ── Registration form ── */
+    .faj-register {
+      padding: 5.5rem 1.5rem;
+      background: var(--bg-secondary);
+    }
+    .faj-register-inner {
+      max-width: 680px; margin: 0 auto;
+    }
+    .faj-form-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 24px; padding: 3rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+    }
+    @media (max-width: 480px) { .faj-form-card { padding: 2rem 1.5rem; } }
+    .faj-form-card h3 { font-size: 1.5rem; font-weight: 900; color: var(--text); margin-bottom: 0.4rem; }
+    .faj-form-sub { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 2rem; }
+    .faj-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 480px) { .faj-form-row { grid-template-columns: 1fr; } }
+    .faj-form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
+    .faj-form-group label {
+      font-size: 0.78rem; font-weight: 700;
+      color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .faj-form-group input,
+    .faj-form-group select,
+    .faj-form-group textarea {
+      padding: 0.8rem 1rem; border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary); color: var(--text);
+      font-size: 0.93rem; width: 100%;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .faj-form-group input:focus,
+    .faj-form-group select:focus,
+    .faj-form-group textarea:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    }
+    .faj-form-group textarea { min-height: 110px; resize: vertical; }
+    .faj-availability-toggle {
+      display: flex; align-items: center; gap: 0.75rem;
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: 10px; padding: 0.9rem 1rem; margin-bottom: 1.5rem;
+      cursor: pointer;
+    }
+    .faj-availability-toggle input[type="checkbox"] { width: 18px; height: 18px; accent-color: #2563eb; cursor: pointer; }
+    .faj-availability-toggle span { font-size: 0.9rem; color: var(--text); font-weight: 600; }
+    .faj-availability-toggle small { font-size: 0.78rem; color: var(--text-muted); }
+    .faj-form-submit {
+      width: 100%; padding: 0.95rem;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff; border: none; border-radius: 10px;
+      font-weight: 800; font-size: 1rem; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(37,99,235,0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .faj-form-submit:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(37,99,235,0.45); }
+  </style>
+</head>
+
+<body>
+  <header class="site-header" id="site-header"></header>
+<script src="navbar.js" type="module"></script>
+<div class="page-wrapper">
+<main>
+
+  <!-- ══ HERO ══ -->
+  <section class="faj-hero">
+    <div class="faj-hero-bg"></div>
+    <div class="faj-hero-overlay"></div>
+    <div class="faj-hero-content">
+      <span class="faj-hero-eyebrow">🚀 For Service Providers</span>
+      <h1>Grow your business.<br><span>Get hired today.</span></h1>
+      <div class="faj-hero-buttons">
+        <a href="#register" class="faj-btn-primary">✍️ Become a Partner</a>
+        <a href="service-providers.html" class="faj-btn-ghost">👥 Our Top Providers</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ STATS ══ -->
+  <div class="faj-stats">
+    <div class="faj-stats-inner">
+      <div class="faj-stat"><span class="faj-stat-num">400+</span><span class="faj-stat-lbl">Active Providers</span></div>
+      <div class="faj-stat"><span class="faj-stat-num">1,200+</span><span class="faj-stat-lbl">Jobs Completed</span></div>
+      <div class="faj-stat"><span class="faj-stat-num">30+</span><span class="faj-stat-lbl">Service Categories</span></div>
+      <div class="faj-stat"><span class="faj-stat-num">4.8★</span><span class="faj-stat-lbl">Average Rating</span></div>
+    </div>
+  </div>
+
+  <!-- ══ HOW IT WORKS ══ -->
+  <section class="faj-hiw">
+    <div class="faj-hiw-inner">
+      <div class="faj-section-header">
+        <span class="tag">🔍 Simple Process</span>
+        <h2>How It Works</h2>
+        <p>Getting hired on AlphajiriServices takes less than 10 minutes to set up.</p>
+      </div>
+      <div class="faj-steps">
+        <div class="faj-step">
+          <div class="faj-step-num">1</div>
+          <h3>Create Your Profile</h3>
+          <p>Tell customers about your skills, experience, location, and set your availability status.</p>
+        </div>
+        <div class="faj-step">
+          <div class="faj-step-num">2</div>
+          <h3>Get Discovered</h3>
+          <p>Appear in search results when customers near you look for your service category.</p>
+        </div>
+        <div class="faj-step">
+          <div class="faj-step-num">3</div>
+          <h3>Receive Job Requests</h3>
+          <p>Customers contact you directly. Accept the jobs that fit your schedule and location.</p>
+        </div>
+        <div class="faj-step">
+          <div class="faj-step-num">4</div>
+          <h3>Build Your Reputation</h3>
+          <p>Collect reviews after each job. Higher ratings mean more visibility and more income.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ BENEFITS ══ -->
+  <section class="faj-benefits">
+    <div class="faj-benefits-inner">
+      <div class="faj-benefits-text">
+        <h2>Why join <span>AlphajiriServices?</span></h2>
+        <p>Thousands of customers in Kenya are searching for reliable professionals every day. We connect them directly to you — no middlemen, no commissions on your first 10 jobs.</p>
+        <div class="faj-benefit-list">
+          <div class="faj-benefit-item">
+            <div class="faj-bi-icon">📍</div>
+            <div class="faj-bi-text">
+              <strong>Local Customer Matching</strong>
+              <span>We show your profile to customers searching in your area first.</span>
+            </div>
+          </div>
+          <div class="faj-benefit-item">
+            <div class="faj-bi-icon">🔒</div>
+            <div class="faj-bi-text">
+              <strong>Verified Badge</strong>
+              <span>Complete ID verification to earn a Verified badge — customers trust it.</span>
+            </div>
+          </div>
+          <div class="faj-benefit-item">
+            <div class="faj-bi-icon">📱</div>
+            <div class="faj-bi-text">
+              <strong>WhatsApp Job Alerts</strong>
+              <span>Get notified instantly via WhatsApp when a customer wants to hire you.</span>
+            </div>
+          </div>
+          <div class="faj-benefit-item">
+            <div class="faj-bi-icon">⭐</div>
+            <div class="faj-bi-text">
+              <strong>Review System</strong>
+              <span>Build a public rating that proves your quality to future customers.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual earnings preview -->
+      <div class="faj-benefits-visual">
+        <div class="faj-earnings-preview">
+          <h4>Avg. Monthly Earnings</h4>
+          <div class="faj-earnings-amount">KSh 42,000</div>
+          <div class="faj-earnings-sub">Based on active providers · last 90 days</div>
+          <div class="faj-earnings-bars">
+            <div class="faj-bar-row">
+              <span class="faj-bar-label">Plumbing</span>
+              <div class="faj-bar-track"><div class="faj-bar-fill" style="width:85%"></div></div>
+              <span class="faj-bar-val">KSh 55k</span>
+            </div>
+            <div class="faj-bar-row">
+              <span class="faj-bar-label">Electric</span>
+              <div class="faj-bar-track"><div class="faj-bar-fill" style="width:78%"></div></div>
+              <span class="faj-bar-val">KSh 48k</span>
+            </div>
+            <div class="faj-bar-row">
+              <span class="faj-bar-label">Cleaning</span>
+              <div class="faj-bar-track"><div class="faj-bar-fill" style="width:60%"></div></div>
+              <span class="faj-bar-val">KSh 32k</span>
+            </div>
+            <div class="faj-bar-row">
+              <span class="faj-bar-label">Catering</span>
+              <div class="faj-bar-track"><div class="faj-bar-fill" style="width:55%"></div></div>
+              <span class="faj-bar-val">KSh 28k</span>
+            </div>
+            <div class="faj-bar-row">
+              <span class="faj-bar-label">Tutoring</span>
+              <div class="faj-bar-track"><div class="faj-bar-fill" style="width:48%"></div></div>
+              <span class="faj-bar-val">KSh 22k</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ REGISTRATION FORM ══ -->
+  <section class="faj-register" id="register">
+    <div class="faj-register-inner">
+      <div class="faj-section-header">
+        <span class="tag">✍️ Apply Now</span>
+        <h2>Register Your Service</h2>
+        <p>Fill in the form below and start receiving job requests from customers near you.</p>
+      </div>
+
+      <div class="faj-form-card">
+        <h3>Partner Application</h3>
+        <p class="faj-form-sub">Takes less than 5 minutes. Our team reviews applications within 24 hours.</p>
+
+        <form class="partner-form">
+          <div class="faj-form-row">
+            <div class="faj-form-group">
+              <label>First Name</label>
+              <input type="text" placeholder="Jane" required>
+            </div>
+            <div class="faj-form-group">
+              <label>Last Name</label>
+              <input type="text" placeholder="Wanjiku" required>
+            </div>
+          </div>
+
+          <div class="faj-form-group">
+            <label>Email Address</label>
+            <input type="email" placeholder="jane@example.com" required>
+          </div>
+
+          <div class="faj-form-row">
+            <div class="faj-form-group">
+              <label>Phone / WhatsApp</label>
+              <input type="tel" placeholder="+254 7XX XXX XXX" required>
+            </div>
+            <div class="faj-form-group">
+              <label>Years of Experience</label>
+              <input type="number" placeholder="e.g. 3" min="0">
+            </div>
+          </div>
+
+          <div class="faj-form-group">
+            <label>Service Category</label>
+            <select required>
+              <option value="">Select your main service…</option>
+              <option>Plumbing</option>
+              <option>Electrician</option>
+              <option>Cleaning / Mama Fua</option>
+              <option>Handyman</option>
+              <option>Carpentry</option>
+              <option>Painting</option>
+              <option>Gardening / Landscaping</option>
+              <option>Photography</option>
+              <option>Catering / Chef</option>
+              <option>Tutoring</option>
+              <option>Car Repair / Mechanic</option>
+              <option>Moving Services</option>
+              <option>CCTV Installation</option>
+              <option>Roof Maintenance</option>
+              <option>Tailoring</option>
+              <option>Hair Braiding</option>
+              <option>Daycare</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="faj-form-group">
+            <label>Your Location</label>
+            <input type="text" placeholder="e.g. Westlands, Nairobi" required>
+          </div>
+
+          <div class="faj-form-group">
+            <label>About Your Services</label>
+            <textarea placeholder="Briefly describe your experience, specialties, and what makes you stand out…"></textarea>
+          </div>
+
+          <!-- Availability toggle -->
+          <label class="faj-availability-toggle">
+            <input type="checkbox" checked>
+            <div>
+              <span>✅ I am currently available for hire</span><br>
+              <small>You can update your availability anytime from your profile dashboard.</small>
+            </div>
+          </label>
+
+          <button type="submit" class="faj-form-submit">🚀 Submit Application</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div>
+      <h3>⚡ AlphajiriServices</h3>
+      <p>Connecting customers with trusted local service providers across Kenya.</p>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="blog.html">Blog</a></li>
+        <li><a href="find_a_job.html">Find a Job</a></li>
+        <li><a href="service-providers.html">Browse Providers</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Support</h4>
+      <ul>
+        <li><a href="help.html">Help Center</a></li>
+        <li><a href="help.html#faq">FAQs</a></li>
+        <li><a href="help.html#contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <ul>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="happiness-pledge.html">Our Pledge</a></li>
+        <li><a href="terms.html">Terms of Service</a></li>
+        <li><a href="privacy.html">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="footer-bottom">© 2026 AlphajiriServices · Built in Kenya 🇰🇪 · <a href="terms.html" style="color:#475569">Terms</a> · <a href="privacy.html" style="color:#475569">Privacy</a></p>
+</footer>
+
+</div>
+<a href="help.html" class="float-help">💬 Help</a>
+</body>
+</html>

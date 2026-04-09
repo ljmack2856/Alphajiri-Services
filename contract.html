@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Service Contract | AlphajiriServices</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/signature_pad/4.1.7/signature_pad.umd.min.js"></script>
+  <style>
+    .contract-page { max-width: 860px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .contract-topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:2rem; gap:1rem; flex-wrap:wrap; }
+    .contract-logo { font-size:0.95rem; font-weight:900; color:var(--primary); text-decoration:none; }
+    .contract-back { display:inline-flex; align-items:center; gap:0.4rem; font-size:0.85rem; font-weight:700; color:var(--text-muted); text-decoration:none; transition:color 0.2s; }
+    .contract-back:hover { color:var(--primary); }
+
+    /* Contract document */
+    .contract-doc {
+      background:var(--bg); border:1px solid var(--border); border-radius:20px;
+      overflow:hidden; margin-bottom:2rem;
+      box-shadow:0 12px 40px rgba(0,0,0,0.06);
+    }
+    .contract-doc-header {
+      background:linear-gradient(135deg,#1e3a5f,#2563eb);
+      color:#fff; padding:2.5rem 2.5rem 2rem;
+      position:relative; overflow:hidden;
+    }
+    .contract-doc-header::before {
+      content:""; position:absolute; top:-40px; right:-40px;
+      width:200px; height:200px; border-radius:50%;
+      background:rgba(255,255,255,0.05);
+    }
+    .contract-doc-header::after {
+      content:""; position:absolute; bottom:-60px; left:-20px;
+      width:160px; height:160px; border-radius:50%;
+      background:rgba(255,255,255,0.04);
+    }
+    .contract-brand { font-size:1rem; font-weight:900; opacity:0.85; margin-bottom:0.5rem; }
+    .contract-title { font-size:1.6rem; font-weight:900; margin-bottom:0.3rem; }
+    .contract-subtitle { font-size:0.85rem; opacity:0.7; }
+    .contract-ref { position:absolute; top:2rem; right:2.5rem; font-size:0.75rem; opacity:0.6; font-family:monospace; z-index:1; }
+
+    .contract-body { padding:2.5rem; }
+    .contract-section { margin-bottom:2rem; }
+    .contract-section-title {
+      font-size:0.7rem; font-weight:900; color:var(--primary);
+      text-transform:uppercase; letter-spacing:0.12em;
+      border-bottom:2px solid rgba(37,99,235,0.15); padding-bottom:0.4rem; margin-bottom:1rem;
+    }
+    .contract-parties { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+    @media(max-width:560px){ .contract-parties { grid-template-columns:1fr; } }
+    .party-card {
+      background:var(--bg-secondary); border:1px solid var(--border);
+      border-radius:12px; padding:1.1rem 1.25rem;
+    }
+    .party-role { font-size:0.7rem; font-weight:800; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.3rem; }
+    .party-name { font-size:1.05rem; font-weight:900; color:var(--text); margin-bottom:0.4rem; }
+    .party-detail { font-size:0.82rem; color:var(--text-muted); line-height:1.6; }
+
+    .contract-terms { background:var(--bg-secondary); border-radius:12px; padding:1.25rem; }
+    .contract-term { display:flex; gap:0.75rem; margin-bottom:0.75rem; font-size:0.88rem; color:var(--text-muted); line-height:1.6; }
+    .contract-term:last-child { margin-bottom:0; }
+    .contract-term-num { flex-shrink:0; font-weight:900; color:var(--primary); font-size:0.8rem; }
+
+    .contract-price-box {
+      background:linear-gradient(135deg,rgba(37,99,235,0.07),rgba(16,185,129,0.05));
+      border:2px solid rgba(37,99,235,0.15);
+      border-radius:14px; padding:1.5rem; text-align:center;
+    }
+    .contract-price-label { font-size:0.78rem; color:var(--text-muted); font-weight:700; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.4rem; }
+    .contract-price-amount { font-size:2.4rem; font-weight:900; color:var(--primary); line-height:1; }
+    .contract-price-note { font-size:0.8rem; color:var(--text-muted); margin-top:0.4rem; }
+
+    /* Signature section */
+    .signatures-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+    @media(max-width:560px){ .signatures-grid { grid-template-columns:1fr; } }
+    .sig-label { font-size:0.78rem; font-weight:800; color:var(--text); margin-bottom:0.5rem; }
+    .sig-canvas-wrap {
+      border:2px dashed var(--border); border-radius:10px;
+      background:var(--bg-secondary); position:relative;
+      overflow:hidden; cursor:crosshair; transition:border-color 0.2s;
+    }
+    .sig-canvas-wrap:hover { border-color:var(--primary); }
+    .sig-canvas-wrap.signed { border-style:solid; border-color:#10b981; }
+    .sig-canvas { display:block; width:100%; height:120px; }
+    .sig-placeholder {
+      position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+      font-size:0.82rem; color:var(--text-muted); pointer-events:none; transition:opacity 0.2s;
+    }
+    .sig-canvas-wrap.signed .sig-placeholder { opacity:0; }
+    .sig-actions { display:flex; gap:0.5rem; margin-top:0.5rem; }
+    .sig-clear-btn { font-size:0.75rem; color:var(--text-muted); background:none; border:none; cursor:pointer; padding:0.25rem 0; font-weight:600; }
+    .sig-clear-btn:hover { color:#ef4444; }
+    .sig-done-label { font-size:0.75rem; color:#10b981; font-weight:700; margin-left:auto; display:none; }
+    .sig-canvas-wrap.signed ~ .sig-actions .sig-done-label { display:block; }
+    .sig-name { font-size:0.78rem; color:var(--text-muted); margin-top:0.4rem; font-style:italic; }
+    .sig-date { font-size:0.73rem; color:var(--text-muted); }
+
+    /* Action buttons */
+    .contract-actions { display:flex; gap:0.75rem; justify-content:flex-end; flex-wrap:wrap; padding:1.5rem 2.5rem; border-top:1px solid var(--border); }
+    .btn-download { padding:0.75rem 1.5rem; border-radius:10px; border:1px solid var(--border); background:none; color:var(--text); font-weight:700; font-size:0.88rem; cursor:pointer; transition:background 0.2s; }
+    .btn-download:hover { background:var(--bg-secondary); }
+    .btn-submit-contract {
+      padding:0.75rem 2rem; border-radius:10px; border:none;
+      background:linear-gradient(135deg,#10b981,#059669);
+      color:#fff; font-weight:800; font-size:0.9rem; cursor:pointer;
+      box-shadow:0 6px 20px rgba(16,185,129,0.3); transition:transform 0.2s,box-shadow 0.2s;
+    }
+    .btn-submit-contract:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(16,185,129,0.4); }
+    .btn-submit-contract:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+
+    /* Status states */
+    .contract-status-banner {
+      padding:1.25rem 2.5rem; display:flex; align-items:center; gap:0.75rem;
+      font-size:0.9rem; font-weight:700;
+    }
+    .contract-status-banner.waiting { background:rgba(245,158,11,0.08); color:#f59e0b; }
+    .contract-status-banner.complete { background:rgba(16,185,129,0.08); color:#10b981; }
+
+    /* Loading */
+    .contract-loading { text-align:center; padding:5rem 1.5rem; color:var(--text-muted); }
+    .contract-loading-icon { font-size:2.5rem; margin-bottom:1rem; animation:spin 1.5s linear infinite; display:inline-block; }
+    @keyframes spin { to{transform:rotate(360deg)} }
+
+    .toast { position:fixed; bottom:1.5rem; right:1.5rem; background:#0f172a; color:#fff; padding:0.85rem 1.4rem; border-radius:12px; font-size:0.88rem; font-weight:600; box-shadow:0 8px 32px rgba(0,0,0,0.3); transform:translateY(80px); opacity:0; transition:transform 0.3s,opacity 0.3s; z-index:9999; }
+    .toast.show { transform:translateY(0); opacity:1; }
+  </style>
+</head>
+<body>
+<div class="page-wrapper">
+
+<script type="module">
+import { app } from "./firebase-init.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, updateDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+const params    = new URLSearchParams(window.location.search);
+const requestId = params.get("requestId");
+
+let currentUser  = null;
+let requestData  = null;
+let customerData = null;
+let providerData = null;
+let customerPad  = null;
+let providerPad  = null;
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { window.location.href = "login.html"; return; }
+  currentUser = user;
+  if (!requestId) { showError("No contract ID found in URL."); return; }
+  await loadContract();
+});
+
+async function loadContract() {
+  const main = document.getElementById("contractMain");
+  main.innerHTML = `<div class="contract-loading"><div class="contract-loading-icon">⚙️</div><p>Loading contract…</p></div>`;
+
+  // Always fetch fresh from Firestore so signed status is never stale
+  const reqSnap = await getDoc(doc(db,"requests",requestId));
+  if (!reqSnap.exists()) { main.innerHTML = `<div class="contract-loading"><p>Contract not found.</p></div>`; return; }
+  requestData = { id:reqSnap.id, ...reqSnap.data() };
+
+  const VALID = ["agreed","contract_sent","customer_signed","provider_signed","fully_signed"];
+  if (!VALID.includes(requestData.status)) {
+    main.innerHTML = `<div class="contract-loading"><p>⚠️ Price must be agreed before a contract can be generated.</p></div>`; return;
+  }
+
+  // Fetch both parties
+  const [custSnap, provSnap] = await Promise.all([
+    getDoc(doc(db,"users",requestData.customerUid)),
+    getDoc(doc(db,"users",requestData.providerUid))
+  ]);
+  customerData = custSnap.exists() ? custSnap.data() : {};
+  providerData = provSnap.exists() ? provSnap.data() : {};
+
+  renderContract();
+
+  // Mark as contract_sent if still at agreed
+  if (requestData.status === "agreed") {
+    await updateDoc(doc(db,"requests",requestId),{ status:"contract_sent", contractGeneratedAt:serverTimestamp() });
+    requestData.status = "contract_sent";
+  }
+}
+
+function renderContract() {
+  const isCustomer = currentUser.uid === requestData.customerUid;
+  const isProvider = currentUser.uid === requestData.providerUid;
+  const s = requestData.status;
+
+  const custName = `${customerData.firstname||""} ${customerData.lastname||""}`.trim() || requestData.customerName || "Customer";
+  const provName = `${providerData.firstname||""} ${providerData.lastname||""}`.trim() || requestData.providerName || "Provider";
+  const today    = new Date().toLocaleDateString("en-KE",{year:"numeric",month:"long",day:"numeric"});
+  const refNum   = `ALP-${requestId.slice(-6).toUpperCase()}`;
+
+  const cSigned = !!requestData.customerSignedAt;
+  const pSigned = !!requestData.providerSignedAt;
+  const bothSigned = cSigned && pSigned;
+
+  document.getElementById("contractMain").innerHTML = `
+    <div class="contract-doc">
+      <div class="contract-doc-header">
+        <div class="contract-ref">${refNum}</div>
+        <div class="contract-brand">⚡ AlphajiriServices</div>
+        <div class="contract-title">Service Agreement</div>
+        <div class="contract-subtitle">Binding between both parties upon dual signature</div>
+      </div>
+
+      <div class="contract-body">
+
+        <!-- Parties -->
+        <div class="contract-section">
+          <div class="contract-section-title">Parties</div>
+          <div class="contract-parties">
+            <div class="party-card">
+              <div class="party-role">Customer</div>
+              <div class="party-name">${custName}</div>
+              <div class="party-detail">
+                📞 ${requestData.customerPhone||"—"}<br>
+                📍 ${requestData.location||"—"}
+              </div>
+            </div>
+            <div class="party-card">
+              <div class="party-role">Service Provider</div>
+              <div class="party-name">${provName}</div>
+              <div class="party-detail">
+                🔧 ${requestData.service||"—"}<br>
+                📞 ${providerData.phone||"—"}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Job details -->
+        <div class="contract-section">
+          <div class="contract-section-title">Job Details</div>
+          <div class="contract-terms">
+            <div class="contract-term"><span class="contract-term-num">📋</span><span><strong>Service:</strong> ${requestData.service}</span></div>
+            <div class="contract-term"><span class="contract-term-num">📍</span><span><strong>Location:</strong> ${requestData.location}</span></div>
+            ${requestData.preferredDate?`<div class="contract-term"><span class="contract-term-num">📅</span><span><strong>Date:</strong> ${requestData.preferredDate}</span></div>`:""}
+            ${requestData.description?`<div class="contract-term"><span class="contract-term-num">📝</span><span><strong>Description:</strong> ${requestData.description}</span></div>`:""}
+            <div class="contract-term"><span class="contract-term-num">📄</span><span><strong>Contract Date:</strong> ${today}</span></div>
+          </div>
+        </div>
+
+        <!-- Agreed price -->
+        <div class="contract-section">
+          <div class="contract-section-title">Agreed Payment</div>
+          <div class="contract-price-box">
+            <div class="contract-price-label">Total Agreed Amount</div>
+            <div class="contract-price-amount">KSh ${Number(requestData.agreedPrice).toLocaleString()}</div>
+            <div class="contract-price-note">Payable upon satisfactory completion of the service</div>
+          </div>
+        </div>
+
+        <!-- Terms -->
+        <div class="contract-section">
+          <div class="contract-section-title">Terms &amp; Conditions</div>
+          <div class="contract-terms">
+            <div class="contract-term"><span class="contract-term-num">1.</span><span>The provider agrees to deliver the service described above professionally and within the agreed timeframe.</span></div>
+            <div class="contract-term"><span class="contract-term-num">2.</span><span>The customer agrees to pay the agreed amount of <strong>KSh ${Number(requestData.agreedPrice).toLocaleString()}</strong> upon satisfactory completion of the service.</span></div>
+            <div class="contract-term"><span class="contract-term-num">3.</span><span>Any changes to the scope of work must be agreed upon in writing by both parties before proceeding.</span></div>
+            <div class="contract-term"><span class="contract-term-num">4.</span><span>AlphajiriServices acts as a facilitating platform only and is not a party to this service agreement.</span></div>
+            <div class="contract-term"><span class="contract-term-num">5.</span><span>Either party may raise a dispute through the AlphajiriServices platform within 48 hours of service completion.</span></div>
+            <div class="contract-term"><span class="contract-term-num">6.</span><span>This agreement is governed under applicable Kenyan law and any legal proceedings shall be conducted in Kenya.</span></div>
+          </div>
+        </div>
+
+        <!-- Signatures -->
+        <div class="contract-section">
+          <div class="contract-section-title">Signatures</div>
+          <div class="signatures-grid">
+
+            <!-- Customer signature -->
+            <div class="sig-block">
+              <div class="sig-label">Customer — ${custName}</div>
+              ${cSigned
+                ? `<div style="background:rgba(16,185,129,0.08);border:2px solid #10b981;border-radius:10px;padding:1rem;text-align:center;">
+                     <div style="font-size:1.5rem;margin-bottom:0.3rem;">✅</div>
+                     <div style="font-size:0.82rem;font-weight:700;color:#10b981;">Signed</div>
+                   </div>`
+                : (isCustomer
+                    ? `<div class="sig-canvas-wrap" id="custSigWrap">
+                         <canvas class="sig-canvas" id="custSigCanvas"></canvas>
+                         <div class="sig-placeholder">✍️ Sign here</div>
+                       </div>
+                       <div class="sig-actions">
+                         <button class="sig-clear-btn" onclick="clearSig('customer')">Clear</button>
+                         <span class="sig-done-label">✓ Signed</span>
+                       </div>`
+                    : `<div style="background:var(--bg-secondary);border:2px dashed var(--border);border-radius:10px;padding:1.5rem;text-align:center;color:var(--text-muted);font-size:0.82rem;">Awaiting customer signature</div>`
+                  )
+              }
+              <div class="sig-name">${custName}</div>
+              <div class="sig-date">${cSigned && requestData.customerSignedAt ? new Date(requestData.customerSignedAt.seconds*1000).toLocaleDateString() : today}</div>
+            </div>
+
+            <!-- Provider signature -->
+            <div class="sig-block">
+              <div class="sig-label">Provider — ${provName}</div>
+              ${pSigned
+                ? `<div style="background:rgba(16,185,129,0.08);border:2px solid #10b981;border-radius:10px;padding:1rem;text-align:center;">
+                     <div style="font-size:1.5rem;margin-bottom:0.3rem;">✅</div>
+                     <div style="font-size:0.82rem;font-weight:700;color:#10b981;">Signed</div>
+                   </div>`
+                : (isProvider
+                    ? `<div class="sig-canvas-wrap" id="provSigWrap">
+                         <canvas class="sig-canvas" id="provSigCanvas"></canvas>
+                         <div class="sig-placeholder">✍️ Sign here</div>
+                       </div>
+                       <div class="sig-actions">
+                         <button class="sig-clear-btn" onclick="clearSig('provider')">Clear</button>
+                         <span class="sig-done-label">✓ Signed</span>
+                       </div>`
+                    : `<div style="background:var(--bg-secondary);border:2px dashed var(--border);border-radius:10px;padding:1.5rem;text-align:center;color:var(--text-muted);font-size:0.82rem;">Awaiting provider signature</div>`
+                  )
+              }
+              <div class="sig-name">${provName}</div>
+              <div class="sig-date">${pSigned && requestData.providerSignedAt ? new Date(requestData.providerSignedAt.seconds*1000).toLocaleDateString() : today}</div>
+            </div>
+
+          </div>
+        </div>
+
+      </div><!-- /contract-body -->
+
+      ${bothSigned
+        ? `<div class="contract-status-banner complete">✅ Both parties have signed. This contract is fully executed.</div>`
+        : `<div class="contract-status-banner waiting">⏳ Waiting for ${!cSigned&&!pSigned?"both signatures":!cSigned?"customer signature":"provider signature"}.</div>`
+      }
+
+      <div class="contract-actions">
+        <button class="btn-download" onclick="printContract()">🖨️ Print / Save PDF</button>
+        ${!bothSigned && (isCustomer&&!cSigned || isProvider&&!pSigned)
+          ? `<button class="btn-submit-contract" id="submitSigBtn" onclick="submitSignature()">✍️ Submit My Signature</button>`
+          : ""
+        }
+        ${bothSigned && isCustomer
+          ? `<a href="payment.html?requestId=${requestId}" style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.8rem 1.8rem;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:800;font-size:0.95rem;border-radius:10px;text-decoration:none;box-shadow:0 6px 20px rgba(16,185,129,0.35)">💳 Proceed to Payment</a>`
+          : ""
+        }
+        ${bothSigned && isProvider
+          ? `<div style="padding:0.75rem 1.25rem;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.3);border-radius:10px;font-size:0.88rem;font-weight:700;color:#10b981">✅ Contract complete — waiting for customer to make payment.</div>`
+          : ""
+        }
+      </div>
+    </div>`;
+
+  // Init signature pads
+  if (isCustomer && !cSigned) {
+    const canvas = document.getElementById("custSigCanvas");
+    if (canvas) {
+      canvas.width  = canvas.offsetWidth;
+      canvas.height = 120;
+      customerPad = new SignaturePad(canvas, { penColor:"#1e3a5f" });
+      customerPad.addEventListener("endStroke", () => {
+        document.getElementById("custSigWrap").classList.add("signed");
+      });
+    }
+  }
+  if (isProvider && !pSigned) {
+    const canvas = document.getElementById("provSigCanvas");
+    if (canvas) {
+      canvas.width  = canvas.offsetWidth;
+      canvas.height = 120;
+      providerPad = new SignaturePad(canvas, { penColor:"#1e3a5f" });
+      providerPad.addEventListener("endStroke", () => {
+        document.getElementById("provSigWrap").classList.add("signed");
+      });
+    }
+  }
+}
+
+window.clearSig = function(who) {
+  if (who==="customer" && customerPad) {
+    customerPad.clear();
+    document.getElementById("custSigWrap")?.classList.remove("signed");
+  }
+  if (who==="provider" && providerPad) {
+    providerPad.clear();
+    document.getElementById("provSigWrap")?.classList.remove("signed");
+  }
+};
+
+window.submitSignature = async function() {
+  const btn = document.getElementById("submitSigBtn");
+  const isCustomer = currentUser.uid === requestData.customerUid;
+  const isProvider = currentUser.uid === requestData.providerUid;
+
+  const pad = isCustomer ? customerPad : providerPad;
+  if (!pad || pad.isEmpty()) { showToast("Please draw your signature first."); return; }
+
+  btn.disabled = true;
+  btn.textContent = "Submitting…";
+
+  const sigData = pad.toDataURL(); // base64 PNG
+
+  // ── Always re-fetch the LATEST state from Firestore before deciding
+  // status. This prevents stale-read bugs where both parties sign but
+  // the second signer's device has an old snapshot of requestData.
+  const freshSnap = await getDoc(doc(db, "requests", requestId));
+  const fresh = freshSnap.data();
+  const cSigned = !!fresh.customerSignedAt;
+  const pSigned = !!fresh.providerSignedAt;
+
+  // Determine new status
+  let newStatus;
+  if (isCustomer) {
+    newStatus = pSigned ? "fully_signed" : "customer_signed";
+  } else {
+    newStatus = cSigned ? "fully_signed" : "provider_signed";
+  }
+
+  const updates = isCustomer
+    ? { customerSignedAt: serverTimestamp(), customerSig: sigData, status: newStatus }
+    : { providerSignedAt: serverTimestamp(), providerSig: sigData, status: newStatus };
+
+  await updateDoc(doc(db, "requests", requestId), updates);
+
+  // Update local requestData with fresh values so re-render is accurate
+  requestData = { ...requestData, ...fresh, ...updates };
+
+  showToast("✅ Signature submitted successfully!");
+  setTimeout(() => loadContract(), 1200);
+};
+
+window.printContract = function() {
+  window.print();
+};
+
+function showError(msg) {
+  document.getElementById("contractMain").innerHTML = `<div class="contract-loading"><p>⚠️ ${msg}</p></div>`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById("contractToast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3000);
+}
+</script>
+
+<div class="contract-page">
+  <div class="contract-topbar">
+    <a href="home.html" class="contract-logo">⚡ AlphajiriServices</a>
+    <a href="javascript:history.back()" class="contract-back">← Back to Dashboard</a>
+  </div>
+  <div id="contractMain"></div>
+</div>
+
+<div class="toast" id="contractToast"></div>
+</div>
+</body>
+</html>

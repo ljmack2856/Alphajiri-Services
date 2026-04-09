@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Provider Profile | AlphajiriServices</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+  <style>
+    /* ══════════════════════════════════════
+       PROFILE PAGE
+    ══════════════════════════════════════ */
+    .profile-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      padding: 3rem 1.5rem 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .profile-hero::before {
+      content: "";
+      position: absolute;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(37,99,235,0.25) 0%, transparent 70%);
+      top: -150px; right: -100px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .profile-hero-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      position: relative; z-index: 1;
+    }
+
+    .profile-back {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      color: #94a3b8; font-size: 0.85rem; font-weight: 600;
+      text-decoration: none; margin-bottom: 2rem;
+      transition: color 0.2s;
+    }
+    .profile-back:hover { color: #60a5fa; }
+
+    .profile-card-top {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 24px 24px 0 0;
+      padding: 2.5rem;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 2rem;
+      align-items: start;
+    }
+    @media (max-width: 640px) {
+      .profile-card-top {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .profile-status-col { justify-self: center; }
+    }
+
+    /* Avatar */
+    .profile-avatar {
+      width: 100px; height: 100px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #2563eb, #60a5fa);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem;
+      box-shadow: 0 8px 32px rgba(37,99,235,0.4);
+      overflow: hidden; flex-shrink: 0;
+      position: relative;
+    }
+    .profile-avatar img {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+    .profile-verified {
+      position: absolute; bottom: -4px; right: -4px;
+      width: 28px; height: 28px;
+      background: #059669; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem;
+      border: 2px solid #0f172a;
+    }
+
+    .profile-info h1 {
+      font-size: 1.8rem; font-weight: 900;
+      color: #fff; margin-bottom: 0.3rem;
+    }
+    .profile-category {
+      font-size: 0.9rem; font-weight: 700;
+      color: #60a5fa; margin-bottom: 0.5rem;
+    }
+    .profile-location {
+      font-size: 0.85rem; color: #94a3b8;
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+    .profile-rating-row {
+      display: flex; align-items: center; gap: 0.75rem;
+      margin-top: 0.75rem; flex-wrap: wrap;
+    }
+    .profile-stars { color: #f59e0b; font-size: 1rem; }
+    .profile-rating-num { font-weight: 800; color: #fff; font-size: 0.95rem; }
+    .profile-review-count { color: #64748b; font-size: 0.82rem; }
+    .profile-jobs-done {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: rgba(37,99,235,0.15);
+      border: 1px solid rgba(37,99,235,0.3);
+      color: #93c5fd; font-size: 0.75rem; font-weight: 700;
+      padding: 0.2rem 0.7rem; border-radius: 999px;
+    }
+
+    /* Status badge */
+    .profile-status-col { display: flex; flex-direction: column; align-items: flex-end; gap: 0.75rem; }
+    @media (max-width: 640px) { .profile-status-col { align-items: center; } }
+
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.5rem 1.1rem; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .status-badge.available {
+      background: rgba(16,185,129,0.15);
+      border: 1px solid rgba(16,185,129,0.35);
+      color: #34d399;
+    }
+    .status-badge.busy {
+      background: rgba(245,158,11,0.15);
+      border: 1px solid rgba(245,158,11,0.35);
+      color: #fbbf24;
+    }
+    .status-badge.offline {
+      background: rgba(100,116,139,0.15);
+      border: 1px solid rgba(100,116,139,0.3);
+      color: #94a3b8;
+    }
+    .status-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+    }
+    .available .status-dot { background: #34d399; animation: pulse 1.5s ease-in-out infinite; }
+    .busy .status-dot      { background: #fbbf24; }
+    .offline .status-dot   { background: #94a3b8; }
+    @keyframes pulse {
+      0%,100% { opacity:1; transform:scale(1); }
+      50%      { opacity:.4; transform:scale(.7); }
+    }
+
+    .profile-rate {
+      font-size: 1.4rem; font-weight: 900; color: #fff;
+    }
+
+    /* Profile body */
+    .profile-body {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 1.5rem;
+      padding: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 768px) {
+      .profile-body { grid-template-columns: 1fr; }
+    }
+
+    /* Left column */
+    .profile-left { display: flex; flex-direction: column; gap: 1.5rem; }
+
+    .profile-section {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.75rem;
+    }
+    .profile-section h3 {
+      font-size: 1rem; font-weight: 800;
+      color: var(--text); margin-bottom: 1.1rem;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+
+    .profile-bio {
+      font-size: 0.93rem; color: var(--text-muted);
+      line-height: 1.75; margin: 0;
+    }
+
+    .profile-skills {
+      display: flex; flex-wrap: wrap; gap: 0.5rem;
+    }
+    .skill-tag {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      color: var(--text-muted); font-size: 0.8rem; font-weight: 600;
+      padding: 0.3rem 0.85rem; border-radius: 999px;
+    }
+
+    /* Reviews */
+    .review-list { display: flex; flex-direction: column; gap: 1rem; }
+    .review-item {
+      background: var(--bg-secondary);
+      border-radius: 12px; padding: 1rem 1.25rem;
+      border-left: 3px solid #2563eb;
+    }
+    .review-stars { color: #f59e0b; font-size: 0.85rem; margin-bottom: 0.3rem; }
+    .review-text  { font-size: 0.88rem; color: var(--text-muted); font-style: italic; margin-bottom: 0.35rem; }
+    .review-author { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
+
+    /* Right column — hire card */
+    .hire-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.75rem;
+      position: sticky; top: 80px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+    }
+    .hire-card h3 {
+      font-size: 1.1rem; font-weight: 900;
+      color: var(--text); margin-bottom: 0.35rem;
+    }
+    .hire-card-sub {
+      font-size: 0.82rem; color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    /* Unavailable overlay */
+    .hire-unavailable {
+      text-align: center; padding: 1.5rem 0;
+      display: none;
+    }
+    .hire-unavailable .unavail-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+    .hire-unavailable p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
+
+    /* Request form */
+    .hire-form { display: flex; flex-direction: column; gap: 0.9rem; }
+    .hire-form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+    .hire-form-group label {
+      font-size: 0.75rem; font-weight: 700;
+      color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .hire-form-group input,
+    .hire-form-group select,
+    .hire-form-group textarea {
+      padding: 0.75rem 1rem; border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary); color: var(--text);
+      font-size: 0.9rem; width: 100%;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .hire-form-group input:focus,
+    .hire-form-group select:focus,
+    .hire-form-group textarea:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    }
+    .hire-form-group textarea { min-height: 100px; resize: vertical; }
+
+    .hire-submit {
+      width: 100%; padding: 0.9rem;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff; border: none; border-radius: 10px;
+      font-weight: 800; font-size: 0.97rem; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(37,99,235,0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .hire-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(37,99,235,0.45); }
+    .hire-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .hire-wa-btn {
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+      width: 100%; padding: 0.75rem;
+      background: rgba(37,211,102,0.1);
+      border: 1.5px solid rgba(37,211,102,0.3);
+      border-radius: 10px; color: #25d366;
+      font-weight: 700; font-size: 0.88rem;
+      text-decoration: none; margin-top: 0.5rem;
+      transition: background 0.2s;
+    }
+    .hire-wa-btn:hover { background: rgba(37,211,102,0.18); }
+
+    .hire-success {
+      text-align: center; padding: 1rem 0;
+      display: none;
+    }
+    .hire-success .success-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .hire-success h4 { color: #059669; font-size: 1rem; margin-bottom: 0.35rem; }
+    .hire-success p { color: var(--text-muted); font-size: 0.85rem; line-height: 1.6; }
+
+    /* Loading skeleton */
+    .skeleton {
+      background: linear-gradient(90deg, var(--bg-secondary) 25%, var(--border) 50%, var(--bg-secondary) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 8px;
+    }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+    .skeleton-text { height: 16px; margin-bottom: 8px; }
+    .skeleton-title { height: 28px; width: 60%; margin-bottom: 12px; }
+
+    /* Not found */
+    .profile-not-found {
+      text-align: center; padding: 6rem 1.5rem;
+      color: var(--text-muted);
+    }
+    .profile-not-found h2 { font-size: 1.5rem; color: var(--text); margin-bottom: 0.5rem; }
+  </style>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <header class="site-header" id="site-header"></header>
+  <script src="navbar.js" type="module"></script>
+
+  <main>
+    <!-- Loading state -->
+    <div id="profileLoading" style="padding:4rem 1.5rem; max-width:900px; margin:auto;">
+      <div class="skeleton skeleton-title" style="width:40%;height:20px;margin-bottom:1rem;"></div>
+      <div class="skeleton" style="height:180px;border-radius:24px;margin-bottom:1.5rem;"></div>
+      <div class="skeleton skeleton-text"></div>
+      <div class="skeleton skeleton-text" style="width:80%"></div>
+    </div>
+
+    <!-- Not found state -->
+    <div id="profileNotFound" class="profile-not-found" style="display:none;">
+      <div style="font-size:3rem;margin-bottom:1rem;">🔍</div>
+      <h2>Provider not found</h2>
+      <p>This profile doesn't exist or may have been removed.</p>
+      <a href="service-providers.html" class="btn-primary" style="display:inline-block;margin-top:1.5rem;">Browse Providers</a>
+    </div>
+
+    <!-- Profile content -->
+    <div id="profileContent" style="display:none;">
+
+      <!-- Dark hero top -->
+      <div class="profile-hero">
+        <div class="profile-hero-inner">
+          <a href="service-providers.html" class="profile-back">← Back to providers</a>
+          <div class="profile-card-top">
+            <div class="profile-avatar" id="providerAvatar">👤
+              <div class="profile-verified">✓</div>
+            </div>
+            <div class="profile-info">
+              <h1 id="providerName">Loading…</h1>
+              <div class="profile-category" id="providerCategory"></div>
+              <div class="profile-location">📍 <span id="providerLocation"></span></div>
+              <div class="profile-rating-row">
+                <span class="profile-stars" id="providerStars">★★★★★</span>
+                <span class="profile-rating-num" id="providerRating">5.0</span>
+                <span class="profile-review-count" id="providerReviewCount">(0 reviews)</span>
+                <span class="profile-jobs-done" id="providerJobsDone">✓ 0 jobs done</span>
+              </div>
+            </div>
+            <div class="profile-status-col">
+              <div class="status-badge available" id="statusBadge">
+                <span class="status-dot"></span>
+                <span id="statusText">Available</span>
+              </div>
+              <div class="profile-rate" id="providerRate">
+                From KSh —<span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="profile-body">
+
+        <!-- LEFT -->
+        <div class="profile-left">
+
+          <div class="profile-section">
+            <h3>👤 About</h3>
+            <p class="profile-bio" id="providerBio">No bio added yet.</p>
+          </div>
+
+          <div class="profile-section">
+            <h3>🛠️ Skills & Specialties</h3>
+            <div class="profile-skills" id="providerSkills">
+              <span class="skill-tag">Loading…</span>
+            </div>
+          </div>
+
+          <div class="profile-section">
+            <h3>⭐ Customer Reviews</h3>
+            <div class="review-list" id="reviewList">
+              <p style="color:var(--text-muted);font-size:0.88rem;">No reviews yet — be the first to hire and review!</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT: Hire card -->
+        <div class="hire-card">
+
+          <!-- Success state -->
+          <div class="hire-success" id="hireSuccess">
+            <div class="success-icon">🎉</div>
+            <h4>Request Sent!</h4>
+            <p id="hireSuccessMsg">Your request has been sent. The provider will respond shortly.</p>
+          </div>
+
+          <!-- Unavailable state -->
+          <div class="hire-unavailable" id="hireUnavailable">
+            <div class="unavail-icon">⏸️</div>
+            <p>This provider is currently <strong id="unavailStatus">unavailable</strong>. You can still send a WhatsApp message to check their schedule.</p>
+          </div>
+
+          <!-- Form state -->
+          <div id="hireFormSection">
+            <h3>Send a Job Request</h3>
+            <p class="hire-card-sub">Describe what you need — <span id="providerFirstName">the provider</span> will accept or decline within a few hours.</p>
+
+            <div class="hire-form" id="hireForm">
+              <div class="hire-form-group">
+                <label>Your Name</label>
+                <input type="text" id="reqName" placeholder="Jane Wanjiku" required>
+              </div>
+              <div class="hire-form-group">
+                <label>Your Phone / WhatsApp</label>
+                <input type="tel" id="reqPhone" placeholder="+254 7XX XXX XXX" required>
+              </div>
+              <div class="hire-form-group">
+                <label>Service Needed</label>
+                <input type="text" id="reqService" placeholder="e.g. Fix leaking pipe" required>
+              </div>
+              <div class="hire-form-group">
+                <label>Location</label>
+                <input type="text" id="reqLocation" placeholder="e.g. Westlands, Nairobi" required>
+              </div>
+              <div class="hire-form-group">
+                <label>Preferred Date</label>
+                <input type="date" id="reqDate">
+              </div>
+              <div class="hire-form-group">
+                <label>Describe the Job</label>
+                <textarea id="reqDesc" placeholder="Tell the provider what you need in detail…"></textarea>
+              </div>
+              <button class="hire-submit" id="hireSubmitBtn" type="button">🚀 Send Request</button>
+            </div>
+
+            <a href="#" class="hire-wa-btn" id="hireWaBtn" target="_blank">
+              💬 Message on WhatsApp instead
+            </a>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- end #profileContent -->
+  </main>
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div>
+      <h3>⚡ AlphajiriServices</h3>
+      <p>Connecting customers with trusted local service providers across Kenya.</p>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="blog.html">Blog</a></li>
+        <li><a href="find_a_job.html">Find a Job</a></li>
+        <li><a href="service-providers.html">Browse Providers</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Support</h4>
+      <ul>
+        <li><a href="help.html">Help Center</a></li>
+        <li><a href="help.html#faq">FAQs</a></li>
+        <li><a href="help.html#contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <ul>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="happiness-pledge.html">Our Pledge</a></li>
+        <li><a href="terms.html">Terms of Service</a></li>
+        <li><a href="privacy.html">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="footer-bottom">© 2026 AlphajiriServices · Built in Kenya 🇰🇪 · <a href="terms.html" style="color:#475569">Terms</a> · <a href="privacy.html" style="color:#475569">Privacy</a></p>
+</footer>
+
+</div>
+
+<a href="help.html" class="float-help">💬 Help</a>
+
+<script type="module">
+import { app } from "./firebase-init.js";
+import {
+  getFirestore, doc, getDoc, collection,
+  addDoc, query, where, getDocs, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getAuth, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+const db   = getFirestore(app);
+const auth = getAuth(app);
+
+// ── Get provider UID from URL ──────────────────────────────────
+const params = new URLSearchParams(window.location.search);
+const uid    = params.get("id");
+
+const loading    = document.getElementById("profileLoading");
+const notFound   = document.getElementById("profileNotFound");
+const content    = document.getElementById("profileContent");
+
+if (!uid) {
+  loading.style.display = "none";
+  notFound.style.display = "block";
+} else {
+  loadProfile(uid);
+}
+
+async function loadProfile(uid) {
+  try {
+    const snap = await getDoc(doc(db, "users", uid));
+
+    if (!snap.exists() || snap.data().role !== "provider") {
+      loading.style.display = "none";
+      notFound.style.display = "block";
+      return;
+    }
+
+    const p = snap.data();
+    loading.style.display  = "none";
+    content.style.display  = "block";
+
+    // ── Populate profile ───────────────────────────────────────
+    document.title = `${p.firstname} ${p.lastname} — ${p.category || "Provider"} | AlphajiriServices`;
+
+    // Avatar
+    const avatar = document.getElementById("providerAvatar");
+    if (p.photoURL) {
+      avatar.innerHTML = `<img src="${p.photoURL}" alt="${p.firstname}"><div class="profile-verified">✓</div>`;
+    } else {
+      avatar.innerHTML = `${(p.firstname||"?").charAt(0).toUpperCase()}<div class="profile-verified">✓</div>`;
+    }
+
+    document.getElementById("providerName").textContent     = `${p.firstname} ${p.lastname}`;
+    document.getElementById("providerCategory").textContent = p.category || "Service Provider";
+    document.getElementById("providerLocation").textContent = p.location || p.county || "Kenya";
+    document.getElementById("providerBio").textContent      = p.bio || "This provider hasn't added a bio yet.";
+    document.getElementById("providerFirstName").textContent = p.firstname || "the provider";
+    document.getElementById("providerRating").textContent   = p.rating ? p.rating.toFixed(1) : "New";
+    document.getElementById("providerReviewCount").textContent = `(${p.reviewCount || 0} reviews)`;
+    document.getElementById("providerJobsDone").textContent = `✓ ${p.jobsDone || 0} jobs done`;
+    document.getElementById("providerRate").innerHTML       = p.rate ? `From KSh ${Number(p.rate).toLocaleString()}` : `<span style="font-size:0.85rem;color:#64748b">Rate on request</span>`;
+
+    // Stars
+    const rating = p.rating || 0;
+    const fullStars = Math.round(rating);
+    document.getElementById("providerStars").textContent = "★".repeat(fullStars) + "☆".repeat(5 - fullStars);
+
+    // Skills
+    const skillsEl = document.getElementById("providerSkills");
+    const skills = p.skills || (p.category ? [p.category] : []);
+    skillsEl.innerHTML = skills.length
+      ? skills.map(s => `<span class="skill-tag">${s}</span>`).join("")
+      : `<span class="skill-tag">${p.category || "General services"}</span>`;
+
+    // ── Status ────────────────────────────────────────────────
+    const status     = p.status || "offline";
+    const statusBadge = document.getElementById("statusBadge");
+    const statusText  = document.getElementById("statusText");
+    const hireForm    = document.getElementById("hireFormSection");
+    const hireUnavail = document.getElementById("hireUnavailable");
+    const submitBtn   = document.getElementById("hireSubmitBtn");
+
+    statusBadge.className = `status-badge ${status}`;
+    statusText.textContent = status === "available" ? "Available Now"
+                           : status === "busy"      ? "Busy"
+                           : "Offline";
+
+    if (status !== "available") {
+      document.getElementById("unavailStatus").textContent = status;
+      hireUnavail.style.display = "block";
+      submitBtn.disabled = true;
+      submitBtn.textContent = status === "busy" ? "⏸ Provider is busy" : "💤 Provider is offline";
+    }
+
+    // ── WhatsApp button ───────────────────────────────────────
+    const waBtn = document.getElementById("hireWaBtn");
+    if (p.phone) {
+      const waMsg = encodeURIComponent(`Hi ${p.firstname}, I found your profile on AlphajiriServices and I'd like to hire you for ${p.category || "a service"}.`);
+      waBtn.href = `https://wa.me/${p.phone.replace(/\D/g,"")}?text=${waMsg}`;
+    } else {
+      waBtn.style.display = "none";
+    }
+
+    // ── Load reviews ──────────────────────────────────────────
+    loadReviews(uid);
+
+    // ── Submit request ────────────────────────────────────────
+    document.getElementById("hireSubmitBtn").addEventListener("click", () => submitRequest(uid, p));
+
+  } catch (err) {
+    console.error("Profile load error:", err);
+    loading.style.display = "none";
+    notFound.style.display = "block";
+  }
+}
+
+async function loadReviews(providerUid) {
+  try {
+    const q = query(
+      collection(db, "requests"),
+      where("providerUid", "==", providerUid),
+      where("status", "==", "accepted")
+    );
+    // For now show placeholder reviews if none exist
+    // Real reviews would come from a "reviews" collection
+  } catch(e) {}
+}
+
+async function submitRequest(providerUid, providerData) {
+  const name     = document.getElementById("reqName").value.trim();
+  const phone    = document.getElementById("reqPhone").value.trim();
+  const service  = document.getElementById("reqService").value.trim();
+  const location = document.getElementById("reqLocation").value.trim();
+  const date     = document.getElementById("reqDate").value;
+  const desc     = document.getElementById("reqDesc").value.trim();
+
+  if (!name || !phone || !service || !location) {
+    alert("Please fill in your name, phone, service needed, and location.");
+    return;
+  }
+
+  const btn = document.getElementById("hireSubmitBtn");
+  btn.disabled = true;
+  btn.textContent = "Sending…";
+
+  try {
+    // Get current user if logged in
+    const user = auth.currentUser;
+
+    await addDoc(collection(db, "requests"), {
+      providerUid,
+      providerName: `${providerData.firstname} ${providerData.lastname}`,
+      customerUid:  user ? user.uid : null,
+      customerName: name,
+      customerPhone: phone,
+      service,
+      location,
+      preferredDate: date || null,
+      description:  desc,
+      status:       "pending",
+      createdAt:    serverTimestamp()
+    });
+
+    // Show success
+    document.getElementById("hireForm").style.display        = "none";
+    document.getElementById("hireUnavailable").style.display = "none";
+    document.getElementById("hireSuccess").style.display     = "block";
+    document.getElementById("hireSuccessMsg").textContent    =
+      `Your request has been sent to ${providerData.firstname}. They'll respond via WhatsApp or the platform shortly.`;
+
+    // Also open WhatsApp to notify provider
+    if (providerData.phone) {
+      const msg = encodeURIComponent(
+        `Hi ${providerData.firstname}! You have a new job request on AlphajiriServices from ${name} (${phone}).\n\nService: ${service}\nLocation: ${location}\n${desc ? "Details: " + desc : ""}\n\nLog in to your dashboard to accept or decline.`
+      );
+      setTimeout(() => {
+        window.open(`https://wa.me/${providerData.phone.replace(/\D/g,"")}?text=${msg}`, "_blank");
+      }, 1000);
+    }
+
+  } catch (err) {
+    console.error("Request error:", err);
+    btn.disabled = false;
+    btn.textContent = "🚀 Send Request";
+    alert("Failed to send request. Please try again.");
+  }
+}
+</script>
+
+</body>
+</html>

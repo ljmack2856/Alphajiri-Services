@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Setup — AlphajiriServices</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 4rem auto; padding: 1.5rem; background: #0f172a; color: #e2e8f0; }
+    h2   { color: #60a5fa; margin-bottom: 0.5rem; }
+    p    { color: #94a3b8; margin-bottom: 2rem; font-size: 0.9rem; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
+    label { display: block; font-size: 0.78rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.35rem; margin-top: 0.85rem; }
+    input, select { width: 100%; padding: 0.65rem 0.9rem; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-size: 0.9rem; box-sizing: border-box; }
+    button { margin-top: 1.5rem; width: 100%; padding: 0.85rem; background: #2563eb; color: #fff; border: none; border-radius: 10px; font-size: 1rem; font-weight: 800; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    #status { margin-top: 1rem; padding: 1rem; border-radius: 8px; font-weight: 600; display: none; }
+    .success { background: rgba(16,185,129,0.15); border: 1px solid #10b981; color: #34d399; }
+    .error   { background: rgba(239,68,68,0.15);  border: 1px solid #ef4444; color: #f87171; }
+  </style>
+</head>
+<body>
+
+<h2>⚙️ AlphajiriServices — Provider Setup</h2>
+<p>Use this page to create your provider profile in Firestore. You must be logged in with your Google account first. Delete this file after setup.</p>
+
+<div class="card">
+  <label>First Name</label>
+  <input type="text" id="firstname" value="Peter">
+
+  <label>Last Name</label>
+  <input type="text" id="lastname" value="Mosoti">
+
+  <label>Email</label>
+  <input type="email" id="email" value="mosotipeter3@gmail.com">
+
+  <label>Phone (WhatsApp)</label>
+  <input type="tel" id="phone" placeholder="+254700000000">
+
+  <label>Service Category</label>
+  <select id="category">
+    <option>Plumber</option>
+    <option>Electrician</option>
+    <option>Cleaner / Mama Fua</option>
+    <option>Photographer</option>
+    <option>Handyman</option>
+    <option>Carpenter</option>
+    <option>Chef</option>
+    <option>Mechanic</option>
+    <option>Tutor</option>
+    <option>Landscaper / Gardener</option>
+    <option>Painter</option>
+    <option>Hair Braider</option>
+    <option>Tailor</option>
+    <option>CCTV Installer</option>
+    <option>Moving Services</option>
+  </select>
+
+  <label>Location</label>
+  <input type="text" id="location" value="Nairobi">
+
+  <label>Starting From (KSh)</label>
+  <input type="text" id="rate" value="500">
+
+  <label>Bio</label>
+  <input type="text" id="bio" value="Experienced professional serving Nairobi and surroundings.">
+
+  <label>Status</label>
+  <select id="statusSelect">
+    <option value="available">Available</option>
+    <option value="busy">Busy</option>
+    <option value="offline">Offline</option>
+  </select>
+
+  <button onclick="saveProvider()">💾 Save My Provider Profile</button>
+</div>
+
+<div id="resultMsg"></div>
+
+<script type="module">
+import { app } from "./firebase-init.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+// Make saveProvider available globally
+window.saveProvider = async function() {
+  const statusEl = document.getElementById("resultMsg");
+
+  const user = auth.currentUser;
+  if (!user) {
+    statusEl.className = "error";
+    statusEl.style.display = "block";
+    statusEl.textContent = "❌ You are not logged in. Go to login.html first, then come back here.";
+    return;
+  }
+
+  const data = {
+    firstname: document.getElementById("firstname").value.trim(),
+    lastname:  document.getElementById("lastname").value.trim(),
+    email:     document.getElementById("email").value.trim(),
+    phone:     document.getElementById("phone").value.trim(),
+    category:  document.getElementById("category").value,
+    location:  document.getElementById("location").value.trim(),
+    rate:      document.getElementById("rate").value.trim(),
+    bio:       document.getElementById("bio").value.trim(),
+    status:    document.getElementById("statusSelect").value,
+    role:      "provider",
+    skills:    [document.getElementById("category").value],
+    profileComplete: true,
+    createdAt: new Date()
+  };
+
+  try {
+    await setDoc(doc(db, "users", user.uid), data);
+    statusEl.className = "success";
+    statusEl.style.display = "block";
+    statusEl.innerHTML = `✅ Profile saved! Your UID is: <strong>${user.uid}</strong><br><br>
+      Now go to <a href="service-providers.html" style="color:#60a5fa">service-providers.html</a> — your card should appear.<br><br>
+      Also check <a href="provider-dashboard.html" style="color:#60a5fa">provider-dashboard.html</a> to manage your profile.`;
+  } catch (err) {
+    statusEl.className = "error";
+    statusEl.style.display = "block";
+    statusEl.textContent = "❌ Error: " + err.message;
+    console.error(err);
+  }
+};
+
+// Show who is logged in
+onAuthStateChanged(auth, (user) => {
+  const statusEl = document.getElementById("resultMsg");
+  if (user) {
+    statusEl.className = "success";
+    statusEl.style.display = "block";
+    statusEl.textContent = `✅ Logged in as: ${user.email} (UID: ${user.uid})`;
+  } else {
+    statusEl.className = "error";
+    statusEl.style.display = "block";
+    statusEl.textContent = "⚠️ Not logged in — go to login.html first, then return here.";
+  }
+});
+</script>
+
+</body>
+</html>

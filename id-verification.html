@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ID Verification | AlphajiriServices</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .verify-page{max-width:640px;margin:0 auto;padding:2rem 1.25rem 4rem}
+    .verify-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem}
+    .verify-logo{font-size:0.95rem;font-weight:900;color:var(--primary);text-decoration:none}
+    .verify-back{font-size:0.85rem;font-weight:700;color:var(--text-muted);text-decoration:none}
+    .verify-back:hover{color:var(--primary)}
+
+    /* Status banner */
+    .verify-status{border-radius:16px;padding:1.5rem;margin-bottom:1.5rem;text-align:center}
+    .verify-status.unverified{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25)}
+    .verify-status.pending{background:rgba(37,99,235,0.08);border:1px solid rgba(37,99,235,0.2)}
+    .verify-status.verified{background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.3)}
+    .verify-status.rejected{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2)}
+    .vs-icon{font-size:2.5rem;margin-bottom:0.75rem}
+    .vs-title{font-size:1.1rem;font-weight:900;color:var(--text);margin-bottom:0.3rem}
+    .vs-sub{font-size:0.85rem;color:var(--text-muted);line-height:1.6}
+
+    /* Steps */
+    .verify-steps{display:flex;gap:0;margin-bottom:2rem}
+    .vstep{flex:1;text-align:center;position:relative}
+    .vstep::after{content:"";position:absolute;top:16px;left:50%;width:100%;height:2px;background:var(--border);z-index:0}
+    .vstep:last-child::after{display:none}
+    .vstep.done::after{background:#10b981}
+    .vstep-circle{width:32px;height:32px;border-radius:50%;border:2px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:900;z-index:1;position:relative;margin:0 auto;transition:all 0.3s}
+    .vstep.done .vstep-circle{background:#10b981;border-color:#10b981;color:#fff}
+    .vstep.active .vstep-circle{background:#2563eb;border-color:#2563eb;color:#fff}
+    .vstep-label{font-size:0.68rem;font-weight:700;color:var(--text-muted);margin-top:0.4rem}
+    .vstep.done .vstep-label,.vstep.active .vstep-label{color:var(--text)}
+
+    /* Upload cards */
+    .upload-section{margin-bottom:1.5rem}
+    .upload-title{font-size:0.75rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem}
+    .upload-card{background:var(--bg);border:2px dashed var(--border);border-radius:16px;padding:2rem;text-align:center;cursor:pointer;transition:border-color 0.2s,background 0.2s;position:relative;overflow:hidden}
+    .upload-card:hover{border-color:var(--primary);background:rgba(37,99,235,0.03)}
+    .upload-card.has-file{border-style:solid;border-color:#10b981;background:rgba(16,185,129,0.04)}
+    .upload-card input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+    .upload-icon{font-size:2rem;margin-bottom:0.6rem}
+    .upload-label{font-size:0.9rem;font-weight:700;color:var(--text);margin-bottom:0.3rem}
+    .upload-sub{font-size:0.78rem;color:var(--text-muted)}
+    .upload-preview{width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin-top:0.75rem;display:none}
+    .upload-filename{font-size:0.78rem;color:#10b981;font-weight:700;margin-top:0.5rem}
+
+    /* Tips */
+    .upload-tips{background:var(--bg-secondary);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;margin-top:0.75rem}
+    .tip{font-size:0.8rem;color:var(--text-muted);margin-bottom:0.3rem;display:flex;gap:0.5rem;line-height:1.4}
+    .tip:last-child{margin-bottom:0}
+
+    /* Form */
+    .verify-form{background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin-bottom:1.5rem}
+    .verify-form-title{font-size:0.9rem;font-weight:800;color:var(--text);margin-bottom:1rem}
+    .form-group{display:flex;flex-direction:column;gap:0.4rem;margin-bottom:1rem}
+    .form-group:last-child{margin-bottom:0}
+    .form-group label{font-size:0.75rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em}
+    .form-group input,.form-group select{padding:0.75rem 1rem;border-radius:10px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text);font-size:0.9rem;transition:border-color 0.2s}
+    .form-group input:focus,.form-group select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,0.1)}
+
+    /* Submit */
+    .btn-submit-verify{width:100%;padding:0.9rem;border-radius:12px;border:none;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-weight:900;font-size:1rem;cursor:pointer;box-shadow:0 6px 20px rgba(37,99,235,0.3);transition:transform 0.2s;margin-top:0.5rem}
+    .btn-submit-verify:hover{transform:translateY(-2px)}
+    .btn-submit-verify:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+    .verify-disclaimer{font-size:0.75rem;color:var(--text-muted);text-align:center;margin-top:0.75rem;line-height:1.6}
+
+    .verify-loading{text-align:center;padding:5rem;color:var(--text-muted)}
+    .toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#0f172a;color:#fff;padding:0.85rem 1.4rem;border-radius:12px;font-size:0.88rem;font-weight:600;box-shadow:0 8px 32px rgba(0,0,0,0.3);transform:translateY(80px);opacity:0;transition:transform 0.3s,opacity 0.3s;z-index:9999}
+    .toast.show{transform:translateY(0);opacity:1}
+  </style>
+</head>
+<body>
+<div class="page-wrapper">
+
+<script type="module">
+import { app } from "./firebase-init.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, updateDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ── Cloudinary config ─────────────────────────────────────────
+const CLOUDINARY_CLOUD  = "dlzr3cdsf";
+const CLOUDINARY_PRESET = "alphajiri_ids";
+const CLOUDINARY_URL    = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/image/upload`;
+
+const auth = getAuth(app);
+const db   = getFirestore(app);
+let currentUser = null;
+
+// Store selected File objects (NOT base64 — we upload to Cloudinary instead)
+let idFile      = null;
+let selfieFile  = null;
+// Local preview URLs (createObjectURL — only for display, never stored in Firestore)
+let idPreviewURL     = null;
+let selfiePreviewURL = null;
+
+onAuthStateChanged(auth, async user => {
+  if (!user) { window.location.href = "login.html"; return; }
+  currentUser = user;
+
+  const snap = await getDoc(doc(db,"users",user.uid));
+  if (!snap.exists() || snap.data().role !== "provider") {
+    window.location.href = "home.html"; return;
+  }
+
+  renderPage(snap.data());
+});
+
+function renderPage(u) {
+  const status = u.verificationStatus || "unverified";
+  const main   = document.getElementById("verifyMain");
+
+  const statusMap = {
+    unverified: { icon:"🪪", title:"Get Verified", sub:"Verified providers get a badge on their profile and build more customer trust. Submit your National ID and a selfie to get started.", cls:"unverified" },
+    pending:    { icon:"⏳", title:"Under Review", sub:"Your documents have been submitted and are being reviewed by our team. This usually takes 1–2 business days.", cls:"pending" },
+    verified:   { icon:"✅", title:"You're Verified!", sub:"Your identity has been confirmed. Your profile now shows a Verified badge visible to all customers.", cls:"verified" },
+    rejected:   { icon:"❌", title:"Verification Rejected", sub:`Reason: ${u.verificationRejectedReason||"Documents unclear or invalid"}. Please resubmit with clearer photos.`, cls:"rejected" }
+  };
+
+  const st = statusMap[status] || statusMap.unverified;
+  const steps = ["Upload ID","Add Selfie","Review"];
+  const stepIdx = (status==="unverified"||status==="rejected") ? 0 : status==="pending" ? 2 : 3;
+
+  const stepsHTML = steps.map((s,i) => {
+    const cls = i < stepIdx ? "done" : i === stepIdx ? "active" : "";
+    return `<div class="vstep ${cls}"><div class="vstep-circle">${i < stepIdx ? "✓" : i+1}</div><div class="vstep-label">${s}</div></div>`;
+  }).join("");
+
+  let formHTML = "";
+  if (status === "unverified" || status === "rejected") {
+    formHTML = `
+      <div class="upload-section">
+        <div class="upload-title">Step 1 — National ID / Passport</div>
+        <div class="upload-card" id="idCard">
+          <input type="file" accept="image/*" id="idInput" onchange="handleFile('id',this)">
+          <div class="upload-icon">🪪</div>
+          <div class="upload-label">Upload your National ID or Passport</div>
+          <div class="upload-sub">Front side clearly visible · JPG or PNG · Max 5MB</div>
+          <img id="idPreview" class="upload-preview">
+          <div id="idFilename" class="upload-filename"></div>
+        </div>
+        <div class="upload-tips">
+          <div class="tip">✅ <span>Make sure all text is clearly readable</span></div>
+          <div class="tip">✅ <span>No shadows or glare on the document</span></div>
+          <div class="tip">✅ <span>The entire document must be in frame</span></div>
+        </div>
+      </div>
+
+      <div class="upload-section">
+        <div class="upload-title">Step 2 — Selfie with ID</div>
+        <div class="upload-card" id="selfieCard">
+          <input type="file" accept="image/*" capture="user" id="selfieInput" onchange="handleFile('selfie',this)">
+          <div class="upload-icon">🤳</div>
+          <div class="upload-label">Take a selfie holding your ID</div>
+          <div class="upload-sub">Your face and ID must both be visible</div>
+          <img id="selfiePreview" class="upload-preview">
+          <div id="selfieFilename" class="upload-filename"></div>
+        </div>
+        <div class="upload-tips">
+          <div class="tip">✅ <span>Hold your ID next to your face</span></div>
+          <div class="tip">✅ <span>Good lighting — avoid dark photos</span></div>
+          <div class="tip">✅ <span>Both your face and the ID text must be clear</span></div>
+        </div>
+      </div>
+
+      <div class="verify-form">
+        <div class="verify-form-title">Your Details</div>
+        <div class="form-group">
+          <label>Full Name (as on ID)</label>
+          <input type="text" id="vFullName" placeholder="e.g. Peter Onchweri Mosoti" value="${[u.firstname,u.lastname].filter(Boolean).join(" ")||""}">
+        </div>
+        <div class="form-group">
+          <label>ID Number</label>
+          <input type="text" id="vIdNumber" placeholder="e.g. 12345678">
+        </div>
+        <div class="form-group">
+          <label>ID Type</label>
+          <select id="vIdType">
+            <option value="national_id">Kenya National ID</option>
+            <option value="passport">Passport</option>
+            <option value="alien_id">Alien ID</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Upload progress bar -->
+      <div id="uploadProgressWrap" style="display:none;margin-bottom:1rem">
+        <div style="font-size:0.82rem;font-weight:700;color:var(--text-muted);margin-bottom:0.5rem" id="uploadProgressLabel">Uploading…</div>
+        <div style="background:var(--border);border-radius:999px;height:8px;overflow:hidden">
+          <div id="uploadProgressBar" style="height:100%;width:0%;background:linear-gradient(90deg,#2563eb,#10b981);border-radius:999px;transition:width 0.3s"></div>
+        </div>
+      </div>
+
+      <button class="btn-submit-verify" id="submitVerifyBtn" onclick="submitVerification()">
+        🔒 Submit for Verification
+      </button>
+      <div class="verify-disclaimer">
+        Your photos are uploaded securely to Cloudinary and only the file URL is stored in our database.
+        Documents are only accessed by AlphajiriServices staff for identity verification and are never shared with third parties.
+      </div>`;
+  }
+
+  main.innerHTML = `
+    <div class="verify-status ${st.cls}">
+      <div class="vs-icon">${st.icon}</div>
+      <div class="vs-title">${st.title}</div>
+      <div class="vs-sub">${st.sub}</div>
+    </div>
+    <div class="verify-steps">${stepsHTML}</div>
+    ${formHTML}`;
+}
+
+// ── Handle file selection — show local preview only, store File object ──
+window.handleFile = function(type, input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) {
+    showToast("File too large. Max 5MB.");
+    input.value = "";
+    return;
+  }
+
+  // Use createObjectURL for instant local preview — no base64 needed
+  const previewURL = URL.createObjectURL(file);
+
+  if (type === "id") {
+    idFile = file;
+    // Revoke old preview URL to free memory
+    if (idPreviewURL) URL.revokeObjectURL(idPreviewURL);
+    idPreviewURL = previewURL;
+    const prev  = document.getElementById("idPreview");
+    const fname = document.getElementById("idFilename");
+    const card  = document.getElementById("idCard");
+    if (prev)  { prev.src = previewURL; prev.style.display = "block"; }
+    if (fname) fname.textContent = "✓ " + file.name;
+    if (card)  card.classList.add("has-file");
+  } else {
+    selfieFile = file;
+    if (selfiePreviewURL) URL.revokeObjectURL(selfiePreviewURL);
+    selfiePreviewURL = previewURL;
+    const prev  = document.getElementById("selfiePreview");
+    const fname = document.getElementById("selfieFilename");
+    const card  = document.getElementById("selfieCard");
+    if (prev)  { prev.src = previewURL; prev.style.display = "block"; }
+    if (fname) fname.textContent = "✓ " + file.name;
+    if (card)  card.classList.add("has-file");
+  }
+};
+
+// ── Upload a single file to Cloudinary, return secure URL ──────────
+async function uploadToCloudinary(file, label) {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", CLOUDINARY_PRESET);
+  // Organise by provider UID so files are easy to find in Cloudinary
+  formData.append("folder", `alphajiri/id-docs/${currentUser.uid}`);
+  // Tag for easy filtering in Cloudinary Media Library
+  formData.append("tags", `alphajiri,id-verification,${currentUser.uid}`);
+
+  setProgress(label, 30);
+
+  const res = await fetch(CLOUDINARY_URL, { method: "POST", body: formData });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `Upload failed (${res.status})`);
+  }
+
+  setProgress(label, 90);
+  const data = await res.json();
+  // secure_url is the permanent HTTPS URL — this is what we store in Firestore
+  return data.secure_url;
+}
+
+function setProgress(label, pct) {
+  const wrap = document.getElementById("uploadProgressWrap");
+  const bar  = document.getElementById("uploadProgressBar");
+  const lbl  = document.getElementById("uploadProgressLabel");
+  if (wrap) wrap.style.display = "block";
+  if (bar)  bar.style.width = pct + "%";
+  if (lbl)  lbl.textContent = label;
+}
+
+// ── Main submit function ───────────────────────────────────────────
+window.submitVerification = async function() {
+  const fullName = document.getElementById("vFullName")?.value.trim();
+  const idNumber = document.getElementById("vIdNumber")?.value.trim();
+  const idType   = document.getElementById("vIdType")?.value;
+
+  if (!idFile)     { showToast("Please upload your National ID photo."); return; }
+  if (!selfieFile) { showToast("Please upload your selfie with ID."); return; }
+  if (!fullName)   { showToast("Enter your full name as on ID."); return; }
+  if (!idNumber)   { showToast("Enter your ID number."); return; }
+
+  const btn = document.getElementById("submitVerifyBtn");
+  btn.disabled = true;
+  btn.textContent = "Uploading photos…";
+
+  try {
+    // Step 1: Upload ID photo to Cloudinary
+    setProgress("📤 Uploading ID photo (1/2)…", 10);
+    const idPhotoURL = await uploadToCloudinary(idFile, "📤 Uploading ID photo (1/2)…");
+
+    // Step 2: Upload selfie to Cloudinary
+    setProgress("🤳 Uploading selfie (2/2)…", 50);
+    const selfiePhotoURL = await uploadToCloudinary(selfieFile, "🤳 Uploading selfie (2/2)…");
+
+    setProgress("💾 Saving to database…", 95);
+
+    // Step 3: Save ONLY the URLs (not image data) to Firestore
+    // This keeps the Firestore document tiny — just two URL strings
+    await updateDoc(doc(db, "users", currentUser.uid), {
+      verificationStatus:      "pending",
+      verificationSubmittedAt: serverTimestamp(),
+      verificationData: {
+        fullName,
+        idNumber,
+        idType,
+        idPhotoURL,      // ← Cloudinary URL, e.g. https://res.cloudinary.com/dlzr3cdsf/...
+        selfiePhotoURL,  // ← Cloudinary URL
+        // No base64 here — Firestore document stays well under 1MB
+      }
+    });
+
+    setProgress("✅ Done!", 100);
+    showToast("✅ Documents submitted! We'll review within 1–2 business days.");
+
+    // Clean up object URLs to free browser memory
+    if (idPreviewURL)     URL.revokeObjectURL(idPreviewURL);
+    if (selfiePreviewURL) URL.revokeObjectURL(selfiePreviewURL);
+
+    setTimeout(() => window.location.reload(), 1800);
+
+  } catch (err) {
+    console.error("Verification submit error:", err);
+    btn.disabled = false;
+    btn.textContent = "🔒 Submit for Verification";
+    const wrap = document.getElementById("uploadProgressWrap");
+    if (wrap) wrap.style.display = "none";
+    showToast("Upload failed: " + (err.message || "Please try again."));
+  }
+};
+
+function showToast(msg) {
+  const t = document.getElementById("verifyToast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 4000);
+}
+</script>
+
+<div class="verify-page">
+  <div class="verify-topbar">
+    <a href="home.html" class="verify-logo">⚡ AlphajiriServices</a>
+    <a href="provider-dashboard.html" class="verify-back">← Dashboard</a>
+  </div>
+  <h1 style="font-size:1.4rem;font-weight:900;color:var(--text);margin-bottom:1.5rem">🪪 Identity Verification</h1>
+  <div id="verifyMain"><div class="verify-loading">⏳ Loading…</div></div>
+</div>
+
+<div class="toast" id="verifyToast"></div>
+</div>
+</body>
+</html>

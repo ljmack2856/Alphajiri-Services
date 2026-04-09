@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us | AlphajiriServices</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .about-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #0f172a 100%);
+      padding: 5rem 1.5rem 4rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .about-hero::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 60% 40%, rgba(37,99,235,0.15), transparent 70%);
+      pointer-events: none;
+    }
+    .about-hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(37,99,235,0.15); border: 1px solid rgba(37,99,235,0.3);
+      color: #93c5fd; font-size: 0.78rem; font-weight: 700;
+      padding: 0.35rem 1rem; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      margin-bottom: 1.25rem;
+    }
+    .about-hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 900; color: #f1f5f9;
+      line-height: 1.15; max-width: 700px;
+      margin: 0 auto 1.25rem;
+    }
+    .about-hero h1 span { color: #60a5fa; }
+    .about-hero p {
+      color: #94a3b8; font-size: 1.05rem;
+      max-width: 560px; margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* Body wrapper */
+    .about-body { max-width: 900px; margin: 0 auto; padding: 4rem 1.5rem; }
+
+    /* Story section */
+    .about-story {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 3rem; align-items: center; margin-bottom: 4rem;
+    }
+    @media(max-width:680px){ .about-story { grid-template-columns: 1fr; gap: 2rem; } }
+    .about-story-text h2 {
+      font-size: 1.7rem; font-weight: 900; color: var(--text);
+      margin-bottom: 1rem; line-height: 1.25;
+    }
+    .about-story-text h2 span { color: var(--primary); }
+    .about-story-text p {
+      color: var(--text-muted); line-height: 1.75;
+      font-size: 0.95rem; margin-bottom: 0.85rem;
+    }
+    .about-story-visual {
+      background: linear-gradient(135deg, #1e3a5f, #0f172a);
+      border-radius: 20px; padding: 2.5rem;
+      display: flex; flex-direction: column; gap: 1.25rem;
+    }
+    .story-stat {
+      display: flex; align-items: center; gap: 1rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 1rem 1.25rem;
+    }
+    .story-stat-icon { font-size: 1.6rem; flex-shrink: 0; }
+    .story-stat-num { font-size: 1.5rem; font-weight: 900; color: #f1f5f9; line-height: 1; }
+    .story-stat-lbl { font-size: 0.75rem; color: #64748b; margin-top: 0.15rem; }
+
+    /* Mission & Values */
+    .about-section-title {
+      font-size: 0.75rem; font-weight: 800; color: var(--primary);
+      text-transform: uppercase; letter-spacing: 0.12em;
+      margin-bottom: 0.6rem;
+    }
+    .about-section-h2 {
+      font-size: 1.6rem; font-weight: 900; color: var(--text);
+      margin-bottom: 2rem; line-height: 1.25;
+    }
+    .values-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem; margin-bottom: 4rem;
+    }
+    .value-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.5rem;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .value-card:hover { border-color: var(--primary); transform: translateY(-3px); }
+    .value-icon { font-size: 1.8rem; margin-bottom: 0.75rem; }
+    .value-title { font-size: 0.95rem; font-weight: 800; color: var(--text); margin-bottom: 0.4rem; }
+    .value-desc { font-size: 0.83rem; color: var(--text-muted); line-height: 1.6; }
+
+    /* Divider */
+    .about-divider {
+      height: 1px; background: var(--border);
+      margin: 3rem 0;
+    }
+
+    /* Team section */
+    .team-coming-soon {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 20px; padding: 3rem 2rem;
+      text-align: center; margin-bottom: 4rem;
+    }
+    .team-coming-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+    .team-coming-title {
+      font-size: 1.2rem; font-weight: 900; color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+    .team-coming-sub {
+      font-size: 0.88rem; color: var(--text-muted);
+      max-width: 440px; margin: 0 auto 1.5rem;
+      line-height: 1.65;
+    }
+    /* Placeholder team cards */
+    .team-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1.25rem; margin-top: 2rem;
+    }
+    .team-card {
+      background: var(--bg-secondary); border: 1px dashed var(--border);
+      border-radius: 16px; padding: 1.5rem 1rem;
+      text-align: center; opacity: 0.6;
+    }
+    .team-avatar-placeholder {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: linear-gradient(135deg, rgba(37,99,235,0.2), rgba(96,165,250,0.15));
+      border: 2px dashed rgba(37,99,235,0.3);
+      margin: 0 auto 0.75rem;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; color: rgba(37,99,235,0.4);
+    }
+    .team-name-placeholder {
+      height: 12px; background: var(--border); border-radius: 6px;
+      margin: 0 auto 0.4rem; width: 80%;
+    }
+    .team-role-placeholder {
+      height: 10px; background: var(--border); border-radius: 6px;
+      margin: 0 auto; width: 60%;
+    }
+    .team-coming-badge {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.2);
+      color: var(--primary); font-size: 0.75rem; font-weight: 700;
+      padding: 0.4rem 1rem; border-radius: 999px;
+    }
+
+    /* Contact strip */
+    .about-contact-strip {
+      background: linear-gradient(135deg, #1e3a5f, #0f172a);
+      border-radius: 20px; padding: 2.5rem 2rem;
+      text-align: center;
+    }
+    .about-contact-strip h3 {
+      font-size: 1.3rem; font-weight: 900; color: #f1f5f9;
+      margin-bottom: 0.5rem;
+    }
+    .about-contact-strip p {
+      color: #64748b; font-size: 0.88rem; margin-bottom: 1.5rem;
+      line-height: 1.6;
+    }
+    .about-contact-btns {
+      display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;
+    }
+    .btn-contact-primary {
+      padding: 0.75rem 1.5rem; border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff; font-weight: 800; font-size: 0.88rem;
+      text-decoration: none; transition: transform 0.15s;
+    }
+    .btn-contact-primary:hover { transform: translateY(-2px); }
+    .btn-contact-ghost {
+      padding: 0.75rem 1.5rem; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.15);
+      color: #94a3b8; font-weight: 700; font-size: 0.88rem;
+      text-decoration: none; transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-contact-ghost:hover { border-color: #60a5fa; color: #60a5fa; }
+  </style>
+</head>
+<body>
+<div class="page-wrapper">
+<script type="module" src="navbar.js"></script>
+<div id="navbar-placeholder"></div>
+
+<!-- HERO -->
+<section class="about-hero">
+  <div class="about-hero-eyebrow">🇰🇪 Made in Kenya</div>
+  <h1>We're Building Kenya's Most <span>Trusted</span> Service Marketplace</h1>
+  <p>AlphajiriServices connects customers with skilled, verified local professionals — making it simple to find help and easy to earn.</p>
+</section>
+
+<!-- BODY -->
+<div class="about-body">
+
+  <!-- Our Story -->
+  <div class="about-story">
+    <div class="about-story-text">
+      <div class="about-section-title">Our Story</div>
+      <h2>Born from a <span>Real Problem</span></h2>
+      <p>Finding a reliable plumber, electrician, or cleaner in Kenya has always been a word-of-mouth game — you either know someone or you're stuck. Prices are hidden, quality is unpredictable, and there's no accountability.</p>
+      <p>AlphajiriServices was built to change that. We created a platform where providers are verified, pricing is transparent, and every transaction is protected — so customers can hire with confidence and providers can grow with dignity.</p>
+      <p>We're starting in Nairobi and expanding across Kenya — one trusted job at a time.</p>
+    </div>
+    <div class="about-story-visual">
+      <div class="story-stat">
+        <div class="story-stat-icon">📍</div>
+        <div>
+          <div class="story-stat-num">Nairobi</div>
+          <div class="story-stat-lbl">Where we started · expanding Kenya-wide</div>
+        </div>
+      </div>
+      <div class="story-stat">
+        <div class="story-stat-icon">🛡️</div>
+        <div>
+          <div class="story-stat-num">Verified First</div>
+          <div class="story-stat-lbl">Every provider ID-checked before listing</div>
+        </div>
+      </div>
+      <div class="story-stat">
+        <div class="story-stat-icon">💳</div>
+        <div>
+          <div class="story-stat-num">Escrow Protected</div>
+          <div class="story-stat-lbl">Payments held until job is confirmed done</div>
+        </div>
+      </div>
+      <div class="story-stat">
+        <div class="story-stat-icon">🚀</div>
+        <div>
+          <div class="story-stat-num">2026</div>
+          <div class="story-stat-lbl">Founded · growing fast</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mission & Values -->
+  <div class="about-section-title">Our Values</div>
+  <div class="about-section-h2">What We Stand For</div>
+  <div class="values-grid">
+    <div class="value-card">
+      <div class="value-icon">🔒</div>
+      <div class="value-title">Trust &amp; Safety</div>
+      <div class="value-desc">Every provider is ID-verified. Every payment is held in escrow until the customer confirms satisfaction.</div>
+    </div>
+    <div class="value-card">
+      <div class="value-icon">⚖️</div>
+      <div class="value-title">Fairness</div>
+      <div class="value-desc">Transparent pricing, no hidden fees. Providers keep the majority of every job. Customers always know what they're paying.</div>
+    </div>
+    <div class="value-card">
+      <div class="value-icon">🤝</div>
+      <div class="value-title">Dignity of Work</div>
+      <div class="value-desc">We believe skilled tradespeople deserve respect, fair pay, and the tools to grow a real business.</div>
+    </div>
+    <div class="value-card">
+      <div class="value-icon">📈</div>
+      <div class="value-title">Local Growth</div>
+      <div class="value-desc">Built for Kenya. Every transaction keeps money in local communities and strengthens our economy.</div>
+    </div>
+  </div>
+
+  <div class="about-divider"></div>
+
+  <!-- Team — Coming Soon -->
+  <div class="about-section-title">The Team</div>
+  <div class="about-section-h2">The People Behind AlphajiriServices</div>
+  <div class="team-coming-soon">
+    <div class="team-coming-icon">👥</div>
+    <div class="team-coming-title">Meet the Team — Coming Soon</div>
+    <div class="team-coming-sub">
+      Our team is small, focused, and building fast. Full team profiles and bios will be published here shortly as we grow.
+    </div>
+    <div class="team-coming-badge">🔨 Profiles being added</div>
+
+    <!-- Placeholder cards — replace with real team members -->
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-avatar-placeholder">👤</div>
+        <div class="team-name-placeholder"></div>
+        <div class="team-role-placeholder"></div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar-placeholder">👤</div>
+        <div class="team-name-placeholder"></div>
+        <div class="team-role-placeholder"></div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar-placeholder">👤</div>
+        <div class="team-name-placeholder"></div>
+        <div class="team-role-placeholder"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact strip -->
+  <div class="about-contact-strip">
+    <h3>Want to Work With Us or Partner?</h3>
+    <p>We're always open to partnerships, provider onboarding, and press inquiries.<br>Reach out — we respond within 24 hours.</p>
+    <div class="about-contact-btns">
+      <a href="help.html#contact" class="btn-contact-primary">📩 Get in Touch</a>
+      <a href="find a job.html" class="btn-contact-ghost">Become a Provider →</a>
+    </div>
+  </div>
+
+</div>
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div>
+      <h3>⚡ AlphajiriServices</h3>
+      <p>Connecting customers with trusted local service providers across Kenya.</p>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="blog.html">Blog</a></li>
+        <li><a href="find_a_job.html">Find a Job</a></li>
+        <li><a href="service-providers.html">Browse Providers</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Support</h4>
+      <ul>
+        <li><a href="help.html">Help Center</a></li>
+        <li><a href="help.html#faq">FAQs</a></li>
+        <li><a href="help.html#contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <ul>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="happiness-pledge.html">Our Pledge</a></li>
+        <li><a href="terms.html">Terms of Service</a></li>
+        <li><a href="privacy.html">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="footer-bottom">© 2026 AlphajiriServices · Built in Kenya 🇰🇪 · <a href="terms.html" style="color:#475569">Terms</a> · <a href="privacy.html" style="color:#475569">Privacy</a></p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | AlphajiriServices</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <select id="role" required>
+  <option value="customer">I want to hire services</option>
+  <option value="provider">I want to offer services</option>
+</select>
+<div class="auth-wrapper">
+
+  
+<form class="register-form" id="registerForm">
+  <div class="auth-card">
+
+    <h1>Create your account</h1>
+   
+
+   <!-- Add id="registerForm" to the form tag -->
+  <label for="county">County of Residence</label>
+  <select id="county" name="county" required>
+    <option value="">Select county</option>
+    <option value="Nakuru">Nakuru</option>
+    <option value="Uasin Gishu">Uasin Gishu</option>
+    <option value="Trans Nzoia">Trans Nzoia</option>
+    <option value="Kericho">Kericho</option>
+    <option value="Elgeyo Marakwet">Elgeyo Marakwet</option>
+    <option value="Bomet">Bomet</option>
+    <option value="Nairobi">Nairobi</option>
+  </select>
+
+  <label for="firstname">First Name</label>
+  <input type="text" id="firstname" name="firstname" required>
+
+  <label for="lastname">Last Name</label>
+  <input type="text" id="lastname" name="lastname" required>
+
+  <label for="dob">Date of Birth</label>
+  <input type="date" id="dob" name="dob" required>
+
+  <label for="phone">Phone Number</label>
+  <input type="tel" id="phone" name="phone" placeholder="e.g. 0712345678" required>
+
+  <label for="email">Email</label>
+  <input type="email" id="email" name="email" required>
+
+  <label for="password">Password</label>
+  <input type="password" id="password" name="password" required>
+
+  <button type="submit" class="email-btn">Continue</button>
+  <p id="registerError" style="display:none;"></p>
+</form>
+
+    <p class="terms">
+      By continuing, you agree to our
+      <a href="#">Platform Terms & Conditions</a>
+    </p>
+
+  </div>
+
+</div>
+
+<script type="module" src="auth.js"></script>
+</body>
+</html>

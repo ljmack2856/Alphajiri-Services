@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find Services | AlphajiriServices</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+  <style>
+    .service-hero {
+      min-height: 380px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+      background: #0f172a; background-size: cover; background-position: center;
+      text-align: center; padding: 3rem 1.5rem;
+      transition: background-image 0.3s ease;
+    }
+    .service-hero::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.72) 100%);
+      z-index: 0;
+    }
+    .service-hero-content { position: relative; z-index: 1; }
+    .service-hero-eyebrow {
+      display: inline-block;
+      background: rgba(255,255,255,0.15); backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.2); color: #fff;
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em;
+      text-transform: uppercase; padding: 0.28rem 0.85rem;
+      border-radius: 999px; margin-bottom: 1rem;
+    }
+    .service-hero h1 {
+      font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 900;
+      color: #fff; text-transform: uppercase; letter-spacing: 0.04em;
+      margin-bottom: 0.5rem; text-shadow: 0 3px 14px rgba(0,0,0,0.5);
+    }
+    .service-hero p {
+      color: rgba(255,255,255,0.82); font-size: 1rem;
+      max-width: 440px; margin: 0 auto 1.75rem; line-height: 1.6;
+    }
+
+    /* ── Hero CTA button ── */
+    .service-hero-cta {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      background: #2563eb; color: #fff;
+      font-size: 0.95rem; font-weight: 800;
+      padding: 0.85rem 2rem; border-radius: 12px;
+      text-decoration: none;
+      box-shadow: 0 6px 24px rgba(37,99,235,0.5);
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .service-hero-cta:hover {
+      transform: translateY(-3px); background: #1d4ed8;
+      box-shadow: 0 12px 32px rgba(37,99,235,0.55);
+    }
+    .cta-arrow { transition: transform 0.2s; }
+    .service-hero-cta:hover .cta-arrow { transform: translateX(4px); }
+
+    /* ── Breadcrumb ── */
+    .service-breadcrumb {
+      background: var(--bg-secondary); border-bottom: 1px solid var(--border);
+      padding: 0.6rem 1.5rem; font-size: 0.82rem; color: var(--text-muted);
+    }
+    .service-breadcrumb a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .service-breadcrumb a:hover { text-decoration: underline; }
+    .service-breadcrumb span { margin: 0 0.4rem; }
+
+    /* ── What's included ── */
+    .service-info { max-width: 900px; margin: 0 auto; padding: 3rem 1.5rem; }
+    .service-info-header { text-align: center; margin-bottom: 2.5rem; }
+    .service-info-header h2 { font-size: 1.6rem; font-weight: 900; color: var(--text); margin-bottom: 0.5rem; }
+    .service-info-header p { color: var(--text-muted); font-size: 0.95rem; max-width: 500px; margin: 0 auto; line-height: 1.7; }
+
+    .service-features {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.25rem; margin-bottom: 2.5rem;
+    }
+    .service-feature-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.5rem; text-align: center;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .service-feature-card:hover { border-color: var(--primary); transform: translateY(-3px); }
+    .sf-icon  { font-size: 2rem; margin-bottom: 0.75rem; }
+    .sf-title { font-weight: 800; color: var(--text); font-size: 0.95rem; margin-bottom: 0.4rem; }
+    .sf-desc  { font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; }
+
+    /* ── Rate guide ── */
+    .rate-guide {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.25rem 1.75rem;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem; margin-bottom: 2.5rem;
+    }
+    .rate-guide-left h4 { font-size: 0.95rem; font-weight: 800; color: var(--text); margin-bottom: 0.2rem; }
+    .rate-guide-left p  { font-size: 0.82rem; color: var(--text-muted); }
+    .rate-range { font-size: 1.4rem; font-weight: 900; color: var(--primary); }
+    .rate-range span { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+
+    /* ── Bottom CTA ── */
+    .service-bottom-cta {
+      text-align: center; padding: 2.5rem 1.5rem 4rem;
+      background: var(--bg-secondary); border-top: 1px solid var(--border);
+    }
+    .service-bottom-cta h3 { font-size: 1.4rem; font-weight: 900; color: var(--text); margin-bottom: 0.5rem; }
+    .service-bottom-cta p  { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+  </style>
+</head>
+
+<body>
+  <header class="site-header" id="site-header"></header>
+  <script src="navbar.js" type="module"></script>
+  <div class="page-wrapper">
+
+  <!-- HERO -->
+  <section class="service-hero" id="serviceHero">
+    <div class="service-hero-content">
+      <span class="service-hero-eyebrow">AlphajiriServices</span>
+      <h1 id="categoryTitle">All Services</h1>
+      <p id="categorySubtitle">Find trusted professionals near you</p>
+      <a href="service-providers.html" class="service-hero-cta" id="heroCtaBtn">
+        Browse Providers <span class="cta-arrow">→</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- BREADCRUMB -->
+  <div class="service-breadcrumb">
+    <a href="home.html">Home</a><span>›</span>
+    <a href="services.html">Services</a><span>›</span>
+    <span id="breadcrumbCategory">All</span>
+  </div>
+
+  <!-- WHAT'S INCLUDED -->
+  <div class="service-info">
+    <div class="service-info-header">
+      <h2 id="infoTitle">What our professionals offer</h2>
+      <p id="infoSubtitle">Every provider on AlphajiriServices is vetted, reviewed by real customers, and ready to take your job.</p>
+    </div>
+    <div class="service-features" id="serviceFeatures"></div>
+    <div class="rate-guide" id="rateGuide" style="display:none">
+      <div class="rate-guide-left">
+        <h4>Typical Rate</h4>
+        <p>Rates vary by provider, experience, and job size</p>
+      </div>
+      <div class="rate-range" id="rateRange">KSh —</div>
+    </div>
+  </div>
+
+  <!-- BOTTOM CTA -->
+  <div class="service-bottom-cta">
+    <h3 id="bottomCtaTitle">Ready to hire?</h3>
+    <p id="bottomCtaSubtitle">Browse all available providers and send a job request in minutes.</p>
+    <a href="service-providers.html" class="service-hero-cta" id="bottomCtaBtn">
+      See Available Providers <span class="cta-arrow">→</span>
+    </a>
+  </div>
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div>
+      <h3>⚡ AlphajiriServices</h3>
+      <p>Connecting customers with trusted local service providers across Kenya.</p>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="blog.html">Blog</a></li>
+        <li><a href="find_a_job.html">Find a Job</a></li>
+        <li><a href="service-providers.html">Browse Providers</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Support</h4>
+      <ul>
+        <li><a href="help.html">Help Center</a></li>
+        <li><a href="help.html#faq">FAQs</a></li>
+        <li><a href="help.html#contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <ul>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="happiness-pledge.html">Our Pledge</a></li>
+        <li><a href="terms.html">Terms of Service</a></li>
+        <li><a href="privacy.html">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="footer-bottom">© 2026 AlphajiriServices · Built in Kenya 🇰🇪 · <a href="terms.html" style="color:#475569">Terms</a> · <a href="privacy.html" style="color:#475569">Privacy</a></p>
+</footer>
+
+  </div>
+  <a href="help.html" class="float-help">💬 Help</a>
+
+<script>
+(function () {
+  const categoryMap = {
+    'chef':             { label:'Chef',            image:'images/chef.webp',            rates:'KSh 2,000–8,000', features:[{icon:'🍽️',title:'Private Dining',desc:'In-home cooking for families and dinner parties'},{icon:'🎉',title:'Event Catering',desc:'Full catering for weddings, birthdays, corporate events'},{icon:'🥗',title:'Meal Prep',desc:'Weekly meal preparation and nutrition planning'},{icon:'👨‍🍳',title:'Cooking Lessons',desc:'One-on-one culinary training at your convenience'}]},
+    'plumbing':         { label:'Plumbing',        image:'images/plumbing.webp',        rates:'KSh 1,000–5,000', features:[{icon:'🔧',title:'Pipe Repair',desc:'Fix leaks, burst pipes, and drainage issues fast'},{icon:'🚿',title:'Fixture Install',desc:'Taps, showers, toilets, and water heaters'},{icon:'🏠',title:'New Installations',desc:'Full plumbing for new builds and renovations'},{icon:'⚡',title:'Emergency Callouts',desc:'24hr emergency response for urgent issues'}]},
+    'plumber':          { label:'Plumber',         image:'images/plumber.jpg',          rates:'KSh 1,000–5,000', features:[{icon:'🔧',title:'Pipe Repair',desc:'Fix leaks, burst pipes, and drainage issues fast'},{icon:'🚿',title:'Fixture Install',desc:'Taps, showers, toilets, and water heaters'},{icon:'🏠',title:'New Installations',desc:'Full plumbing for new builds and renovations'},{icon:'⚡',title:'Emergency Callouts',desc:'24hr emergency response for urgent issues'}]},
+    'mama fua':         { label:'Mama Fua',        image:'images/Mama%20fua.webp',        rates:'KSh 800–3,000',  features:[{icon:'🧺',title:'Laundry & Ironing',desc:'Washing, drying, and ironing done thoroughly'},{icon:'🧹',title:'House Cleaning',desc:'Full home cleaning including kitchen and bathrooms'},{icon:'📅',title:'Regular Visits',desc:'Daily, weekly, or monthly cleaning schedules'},{icon:'🏢',title:'Office Cleaning',desc:'Professional cleaning for business premises'}]},
+    'hair-braiding':    { label:'Hair Braiding',   image:'images/hair%20braiding.webp',   rates:'KSh 500–4,000',  features:[{icon:'💆',title:'All Braid Styles',desc:'Box braids, cornrows, twists, and more'},{icon:'🏠',title:'Home Service',desc:'We come to your home at your convenience'},{icon:'✨',title:'Hair Treatment',desc:'Conditioning and hair care included'},{icon:'⏱️',title:'Flexible Timing',desc:'Bookings morning, afternoon, or evening'}]},
+    'pest-control':     { label:'Pest Control',    image:'images/fumigation.jpg',       rates:'KSh 2,000–10,000',features:[{icon:'🐛',title:'Fumigation',desc:'Full property treatment for insects and pests'},{icon:'🐀',title:'Rodent Control',desc:'Safe and effective rodent elimination'},{icon:'🏠',title:'Residential',desc:'Home and apartment treatments'},{icon:'🏢',title:'Commercial',desc:'Restaurants, offices, and warehouses'}]},
+    'landscaper':       { label:'Landscaping',     image:'images/landscaper.webp',      rates:'KSh 1,500–8,000', features:[{icon:'🌳',title:'Garden Design',desc:'Custom landscape design and planting plans'},{icon:'✂️',title:'Lawn Care',desc:'Mowing, edging, and lawn maintenance'},{icon:'🌹',title:'Planting',desc:'Flower beds, shrubs, and seasonal plants'},{icon:'🌊',title:'Irrigation',desc:'Sprinkler systems and water management'}]},
+    'gardening':        { label:'Gardening',       image:'images/gardening.webp',       rates:'KSh 1,000–5,000', features:[{icon:'🌱',title:'Garden Setup',desc:'New garden beds, soil prep, and planting'},{icon:'✂️',title:'Pruning',desc:'Tree and shrub pruning and shaping'},{icon:'🌻',title:'Flowers',desc:'Seasonal flower planting and care'},{icon:'🪣',title:'Watering Plans',desc:'Custom irrigation and watering schedules'}]},
+    'photographer':     { label:'Photography',     image:'images/photographer.webp',    rates:'KSh 3,000–20,000',features:[{icon:'💒',title:'Weddings',desc:'Full wedding day coverage and edited albums'},{icon:'🎉',title:'Events',desc:'Birthdays, corporate events, and graduations'},{icon:'👤',title:'Portraits',desc:'Professional headshots and family portraits'},{icon:'🏠',title:'Real Estate',desc:'Property photography for listings'}]},
+    'carpenter':        { label:'Carpentry',       image:'images/carpenter.webp',       rates:'KSh 1,500–7,000', features:[{icon:'🪑',title:'Furniture Making',desc:'Custom beds, wardrobes, tables, and chairs'},{icon:'🚪',title:'Door & Window',desc:'Fitting, repair, and replacement'},{icon:'🏠',title:'Renovation',desc:'Partitioning, ceilings, and flooring'},{icon:'🔨',title:'Repairs',desc:'Fix broken furniture and fittings'}]},
+    'moving':           { label:'Moving',          image:'images/movers.webp',          rates:'KSh 3,000–25,000',features:[{icon:'📦',title:'Packing',desc:'Professional packing and unpacking service'},{icon:'🚛',title:'Transport',desc:'Safe vehicle transport for all your belongings'},{icon:'🏢',title:'Office Moves',desc:'Minimal disruption business relocations'},{icon:'🛋️',title:'Assembly',desc:'Furniture disassembly and reassembly'}]},
+    'tutoring':         { label:'Tutoring',        image:'images/tutor.webp',           rates:'KSh 500–3,000/hr',features:[{icon:'📐',title:'Maths & Sciences',desc:'Primary through KCSE level tuition'},{icon:'📖',title:'English & Languages',desc:'Reading, writing, and comprehension'},{icon:'🏠',title:'Home Visits',desc:'Tutor comes to your home'},{icon:'💻',title:'Online Sessions',desc:'Remote learning via video call'}]},
+    'roof-maintenance': { label:'Roof Maintenance',image:'images/roof%20maintenance.jpg', rates:'KSh 2,000–15,000',features:[{icon:'🏠',title:'Inspection',desc:'Full roof condition assessment and report'},{icon:'🔧',title:'Repairs',desc:'Leak sealing, tile replacement, and patching'},{icon:'🧹',title:'Cleaning',desc:'Moss, debris, and gutter clearing'},{icon:'🛡️',title:'Waterproofing',desc:'Anti-leak coating and waterproof treatments'}]},
+    'car-repair':       { label:'Car Repair',      image:'images/Mechanic.webp',        rates:'KSh 1,000–10,000',features:[{icon:'🔩',title:'Engine Repair',desc:'Diagnosis and repair of engine faults'},{icon:'🧊',title:'AC Service',desc:'Air conditioning repair and regas'},{icon:'🔧',title:'General Service',desc:'Oil change, filters, and routine maintenance'},{icon:'🚗',title:'Mobile Mechanic',desc:'We come to your location'}]},
+    'tailoring':        { label:'Tailoring',       image:'images/Tailorig.webp',        rates:'KSh 500–5,000',  features:[{icon:'👗',title:'Custom Outfits',desc:'Made-to-measure clothing from your fabric'},{icon:'✂️',title:'Alterations',desc:'Resize, hem, and repair garments'},{icon:'👔',title:'Uniforms',desc:'School, corporate, and event uniforms'},{icon:'🎽',title:'Repairs',desc:'Zip replacement, patching, and restoration'}]},
+    'cctv installation':{ label:'CCTV Installation',image:'images/cctv installation.webp',rates:'KSh 3,000–20,000',features:[{icon:'📷',title:'Camera Supply',desc:'Supply and installation of CCTV cameras'},{icon:'📱',title:'Remote Access',desc:'View cameras from your phone anywhere'},{icon:'💾',title:'Recording Setup',desc:'DVR/NVR configuration and storage setup'},{icon:'🔧',title:'Maintenance',desc:'Regular checks and system maintenance'}]},
+    'daycare':          { label:'Daycare',         image:'images/daycare.webp',         rates:'KSh 5,000–20,000/mo',features:[{icon:'👶',title:'Child Minding',desc:'Trusted carers for infants and toddlers'},{icon:'🎨',title:'Activities',desc:'Educational play and creative activities'},{icon:'🏠',title:'Home Setting',desc:'Safe, home-like environment for children'},{icon:'🍼',title:'Full Care',desc:'Feeding, napping, and monitoring included'}]},
+    'gas-supplier':     { label:'Gas Supplier',    image:'images/gas%20supplier.webp',    rates:'KSh 1,500–4,000', features:[{icon:'🔥',title:'Cylinder Delivery',desc:'LPG cylinder delivery to your door'},{icon:'🔧',title:'Regulator Fitting',desc:'Safe regulator installation and checks'},{icon:'⚡',title:'Emergency Supply',desc:'Urgent delivery when you run out'},{icon:'🏢',title:'Commercial',desc:'Bulk supply for restaurants and businesses'}]},
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  const raw    = (params.get('category') || '').toLowerCase();
+  const data   = categoryMap[raw];
+  const label  = data ? data.label : 'All Services';
+  const catParam = data ? `?category=${encodeURIComponent(raw)}` : '';
+
+  // Hero background
+  const hero = document.getElementById('serviceHero');
+  if (data && hero) hero.style.backgroundImage = `url('${data.image}')`;
+
+  // Text
+  document.getElementById('categoryTitle').textContent      = label;
+  document.getElementById('categorySubtitle').textContent   = data ? `Find trusted ${label.toLowerCase()} professionals near you` : 'Find trusted professionals near you';
+  document.getElementById('breadcrumbCategory').textContent = label;
+  document.getElementById('infoTitle').textContent          = `What our ${label.toLowerCase()} professionals offer`;
+  document.title = `${label} Services | AlphajiriServices`;
+
+  // CTA buttons
+  const heroCta   = document.getElementById('heroCtaBtn');
+  const bottomCta = document.getElementById('bottomCtaBtn');
+  heroCta.href   = `service-providers.html${catParam}`;
+  bottomCta.href = `service-providers.html${catParam}`;
+  heroCta.innerHTML   = `See Available ${label} Providers <span class="cta-arrow">→</span>`;
+  bottomCta.innerHTML = `See Available ${label} Providers <span class="cta-arrow">→</span>`;
+  document.getElementById('bottomCtaTitle').textContent    = `Ready to hire a ${label.toLowerCase()}?`;
+  document.getElementById('bottomCtaSubtitle').textContent = `Browse verified ${label.toLowerCase()} providers and send a job request in minutes.`;
+
+  // Feature cards
+  const defaultFeatures = [
+    {icon:'✅',title:'Vetted Providers',  desc:'Every provider is ID-verified before joining'},
+    {icon:'⭐',title:'Rated & Reviewed',  desc:'Real reviews from real customers'},
+    {icon:'📍',title:'Near You',          desc:'Filter by your location to find local pros'},
+    {icon:'💬',title:'Direct Contact',    desc:'Message providers via WhatsApp or the platform'},
+  ];
+  const features = data ? data.features : defaultFeatures;
+  document.getElementById('serviceFeatures').innerHTML = features.map(f =>
+    `<div class="service-feature-card"><div class="sf-icon">${f.icon}</div><div class="sf-title">${f.title}</div><div class="sf-desc">${f.desc}</div></div>`
+  ).join('');
+
+  // Rate guide
+  if (data && data.rates) {
+    document.getElementById('rateGuide').style.display = '';
+    document.getElementById('rateRange').innerHTML = `${data.rates}<span>/job est.</span>`;
+  }
+})();
+</script>
+
+</body>
+</html>

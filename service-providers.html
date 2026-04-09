@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Find Service Providers | AlphajiriServices</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+  <style>
+    .sp-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0f172a 100%);
+      padding: 5rem 1.5rem 4rem;
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .sp-hero::before {
+      content: ""; position: absolute; width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(37,99,235,0.35) 0%, transparent 70%);
+      top: -150px; left: 50%; transform: translateX(-50%);
+      border-radius: 50%; pointer-events: none;
+    }
+    .sp-hero-content { position: relative; z-index: 1; }
+    .sp-hero-eyebrow {
+      display: inline-block;
+      background: rgba(37,99,235,0.2); color: #93c5fd;
+      border: 1px solid rgba(147,197,253,0.3);
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em;
+      text-transform: uppercase; padding: 0.3rem 0.9rem;
+      border-radius: 999px; margin-bottom: 1.25rem;
+    }
+    .sp-hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 900; color: #fff; margin-bottom: 0.75rem; }
+    .sp-hero h1 span {
+      background: linear-gradient(90deg, #60a5fa, #34d399);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .sp-hero p { color: #94a3b8; font-size: 1rem; max-width: 500px; margin: 0 auto; line-height: 1.7; }
+
+    .sp-active-filter { display: none; align-items: center; gap: 0.5rem; margin-top: 1.25rem; justify-content: center; }
+    .sp-active-filter.show { display: flex; }
+    .sp-filter-pill {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(37,99,235,0.2); border: 1px solid rgba(37,99,235,0.4);
+      color: #93c5fd; font-size: 0.82rem; font-weight: 700;
+      padding: 0.35rem 0.9rem; border-radius: 999px;
+    }
+    .sp-filter-pill button { background: none; border: none; color: #93c5fd; cursor: pointer; font-size: 1rem; line-height: 1; padding: 0; }
+
+    .sp-filters-bar {
+      background: var(--bg); border-bottom: 1px solid var(--border);
+      padding: 1.25rem 1.5rem; position: sticky; top: 0; z-index: 50;
+    }
+    .sp-filters-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;
+    }
+    .sp-filter-input, .sp-filter-select {
+      padding: 0.6rem 1rem; border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary); color: var(--text); font-size: 0.88rem;
+      transition: border-color 0.2s;
+    }
+    .sp-filter-input { flex: 1; min-width: 180px; }
+    .sp-filter-input:focus, .sp-filter-select:focus { outline: none; border-color: var(--primary); }
+    .sp-filter-avail {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.6rem 1rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-secondary);
+      cursor: pointer; font-size: 0.88rem; color: var(--text); font-weight: 600; white-space: nowrap;
+    }
+    .sp-filter-avail input { accent-color: #10b981; width: 15px; height: 15px; }
+    .sp-results-count { margin-left: auto; font-size: 0.82rem; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+
+    .sp-section { padding: 3rem 1.5rem 5rem; background: var(--bg-secondary); }
+    .sp-grid {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;
+    }
+
+    .sp-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 20px; overflow: hidden;
+      transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+      position: relative;
+    }
+    .sp-card:hover { transform: translateY(-5px); box-shadow: 0 20px 50px rgba(0,0,0,0.1); border-color: var(--primary); }
+
+    .sp-avail-badge {
+      position: absolute; top: 1rem; right: 1rem;
+      display: flex; align-items: center; gap: 0.35rem;
+      font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 0.3rem 0.75rem; border-radius: 999px; backdrop-filter: blur(8px); z-index: 2;
+    }
+    .sp-avail-badge.available { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.35); color: #10b981; }
+    .sp-avail-badge.busy      { background: rgba(245,158,11,0.15);  border: 1px solid rgba(245,158,11,0.35);  color: #f59e0b; }
+    .sp-avail-badge.offline   { background: rgba(100,116,139,0.15); border: 1px solid rgba(100,116,139,0.3);  color: #64748b; }
+    .sp-avail-dot { width: 6px; height: 6px; border-radius: 50%; }
+    .available .sp-avail-dot { background: #10b981; animation: pulse 1.5s ease-in-out infinite; }
+    .busy    .sp-avail-dot   { background: #f59e0b; }
+    .offline .sp-avail-dot   { background: #64748b; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.7)} }
+
+    .sp-card-header { padding: 1.75rem 1.5rem 1rem; display: flex; align-items: flex-start; gap: 1rem; }
+    .sp-avatar {
+      width: 62px; height: 62px; border-radius: 16px;
+      background: linear-gradient(135deg, #2563eb, #60a5fa);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(37,99,235,0.3);
+      overflow: hidden; color: #fff; font-weight: 900; font-size: 1.4rem;
+    }
+    .sp-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .sp-card-meta { flex: 1; min-width: 0; }
+    .sp-card-name     { font-size: 1rem; font-weight: 800; color: var(--text); margin-bottom: 0.2rem; }
+    .sp-card-category { font-size: 0.78rem; font-weight: 700; color: var(--primary); margin-bottom: 0.3rem; }
+    .sp-card-location { font-size: 0.78rem; color: var(--text-muted); }
+
+    .sp-card-body { padding: 0 1.5rem 1.25rem; }
+    .sp-card-rating { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.75rem; }
+    .sp-stars { color: #f59e0b; font-size: 0.9rem; letter-spacing: 1px; }
+    .sp-rating-num   { font-size: 0.82rem; font-weight: 700; color: var(--text); }
+    .sp-rating-count { font-size: 0.78rem; color: var(--text-muted); }
+    .sp-card-rate    { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.75rem; }
+    .sp-card-rate strong { color: var(--text); font-weight: 800; }
+    .sp-card-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .sp-tag {
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      color: var(--text-muted); font-size: 0.72rem; font-weight: 600;
+      padding: 0.2rem 0.6rem; border-radius: 999px;
+    }
+
+    .sp-card-footer {
+      display: flex; gap: 0.75rem; align-items: center;
+      border-top: 1px solid var(--border); padding: 1rem 1.5rem;
+    }
+    .sp-hire-btn {
+      flex: 1; padding: 0.65rem;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff; border: none; border-radius: 10px;
+      font-weight: 800; font-size: 0.88rem; cursor: pointer;
+      text-decoration: none; text-align: center;
+      box-shadow: 0 4px 14px rgba(37,99,235,0.3);
+      transition: transform 0.2s, box-shadow 0.2s; display: block;
+    }
+    .sp-hire-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(37,99,235,0.4); }
+    .sp-hire-btn.muted { background: var(--bg-secondary); color: var(--text-muted); box-shadow: none; }
+    .sp-hire-btn.muted:hover { transform: none; box-shadow: none; }
+    .sp-wa-btn {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: rgba(37,211,102,0.1); border: 1px solid rgba(37,211,102,0.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; text-decoration: none; flex-shrink: 0;
+      transition: background 0.2s;
+    }
+    .sp-wa-btn:hover { background: rgba(37,211,102,0.2); }
+
+    /* Skeleton */
+    .sp-skeleton { background: var(--bg); border: 1px solid var(--border); border-radius: 20px; padding: 1.75rem 1.5rem; }
+    .skel-line {
+      background: linear-gradient(90deg, var(--bg-secondary) 25%, var(--border) 50%, var(--bg-secondary) 75%);
+      background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 8px; margin-bottom: 0.75rem;
+    }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    /* Empty state */
+    .sp-empty { max-width: 480px; margin: 0 auto; text-align: center; padding: 5rem 1.5rem; display: none; }
+    .sp-empty-icon { font-size: 3.5rem; margin-bottom: 1rem; }
+    .sp-empty h3 { font-size: 1.3rem; font-weight: 900; color: var(--text); margin-bottom: 0.5rem; }
+    .sp-empty p  { color: var(--text-muted); font-size: 0.92rem; line-height: 1.7; margin-bottom: 1.5rem; }
+    .sp-empty-cta {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff; font-weight: 800; font-size: 0.9rem;
+      padding: 0.75rem 1.5rem; border-radius: 10px; text-decoration: none;
+      box-shadow: 0 6px 20px rgba(37,99,235,0.3); transition: transform 0.2s;
+    }
+    .sp-empty-cta:hover { transform: translateY(-2px); }
+
+    .sp-no-results { grid-column: 1/-1; text-align: center; padding: 4rem 1.5rem; color: var(--text-muted); font-size: 1rem; display: none; }
+
+    /* ══ SOFT GATE POPUP ══ */
+    .sg-overlay {
+      position: fixed; inset: 0; z-index: 1000;
+      background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center;
+      padding: 1.5rem;
+    }
+    .sg-overlay.show { display: flex; }
+    .sg-modal {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 24px; padding: 2.5rem 2rem;
+      max-width: 420px; width: 100%; text-align: center;
+      position: relative;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+      animation: sgSlideUp 0.3s ease;
+    }
+    @keyframes sgSlideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+    .sg-close {
+      position: absolute; top: 1rem; right: 1rem;
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      color: var(--text-muted); width: 32px; height: 32px;
+      border-radius: 50%; cursor: pointer; font-size: 0.9rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+    }
+    .sg-close:hover { background: var(--border); }
+    .sg-icon { font-size: 2.8rem; margin-bottom: 1rem; }
+    .sg-modal h3 {
+      font-size: 1.3rem; font-weight: 900; color: var(--text);
+      margin-bottom: 0.6rem;
+    }
+    .sg-modal p {
+      font-size: 0.9rem; color: var(--text-muted);
+      line-height: 1.6; margin-bottom: 1.5rem;
+    }
+    .sg-btn-primary {
+      display: block; width: 100%;
+      padding: 0.85rem; border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff; font-weight: 800; font-size: 0.95rem;
+      text-decoration: none; margin-bottom: 0.75rem;
+      box-shadow: 0 6px 20px rgba(37,99,235,0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .sg-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(37,99,235,0.45); }
+    .sg-btn-ghost {
+      display: block; color: var(--primary);
+      font-weight: 700; font-size: 0.9rem;
+      text-decoration: none; margin-bottom: 1.5rem;
+      transition: opacity 0.2s;
+    }
+    .sg-btn-ghost:hover { opacity: 0.7; }
+    .sg-perks {
+      display: flex; gap: 0.75rem; justify-content: center;
+      flex-wrap: wrap;
+    }
+    .sg-perks span {
+      font-size: 0.75rem; color: var(--text-muted);
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body>
+<header class="site-header" id="site-header"></header>
+<script src="navbar.js" type="module"></script>
+<div class="page-wrapper">
+<main>
+
+  <section class="sp-hero">
+    <div class="sp-hero-content">
+      <span class="sp-hero-eyebrow">⭐ Verified Professionals</span>
+      <h1 id="spHeroTitle">Our Top <span>Service Providers</span></h1>
+      <p id="spHeroSub">Browse verified professionals near you. Filter by category, location, or availability — and hire with confidence.</p>
+      <div class="sp-active-filter" id="spActivePill">
+        <span class="sp-filter-pill">
+          <span id="spPillLabel"></span>
+          <button id="spClearPill" title="Clear filter">✕</button>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <div class="sp-filters-bar">
+    <div class="sp-filters-inner">
+      <input type="text" id="spSearch" class="sp-filter-input" placeholder="🔍 Search by name or skill…">
+      <select id="spCategory" class="sp-filter-select">
+        <option value="">All Categories</option>
+        <option>Plumber</option><option>Electrician</option>
+        <option>Cleaner / Mama Fua</option><option>Photographer</option>
+        <option>Handyman</option><option>Carpenter</option>
+        <option>Chef</option><option>Mechanic</option>
+        <option>Tutor</option><option>Landscaper / Gardener</option>
+        <option>Painter</option><option>Hair Braider</option>
+        <option>Tailor</option><option>CCTV Installer</option>
+        <option>Moving Services</option><option>Pest Control</option>
+        <option>Gas Supplier</option><option>Daycare</option>
+      </select>
+      <select id="spLocation" class="sp-filter-select">
+        <option value="">All Locations</option>
+        <option>Nairobi</option><option>Westlands</option>
+        <option>Kilimani</option><option>Kiambu</option>
+        <option>Ruiru</option><option>Mombasa</option>
+        <option>Nakuru</option><option>Kisumu</option><option>Eldoret</option>
+      </select>
+      <label class="sp-filter-avail">
+        <input type="checkbox" id="spAvailOnly"> Available now only
+      </label>
+      <span class="sp-results-count" id="spCount"></span>
+    </div>
+  </div>
+
+  <section class="sp-section">
+    <div class="sp-empty" id="spEmpty">
+      <div class="sp-empty-icon">🔍</div>
+      <h3>No providers yet — be the first!</h3>
+      <p>AlphajiriServices is growing. Register as a provider to get discovered by customers near you.</p>
+      <a href="register-form.html" class="sp-empty-cta">🚀 Become a Provider</a>
+    </div>
+
+    <div class="sp-grid" id="spGrid">
+      <div class="sp-skeleton" id="skel1"><div class="skel-line" style="height:60px;width:60px;border-radius:16px;margin-bottom:1rem;"></div><div class="skel-line" style="height:18px;width:60%;"></div><div class="skel-line" style="height:13px;width:40%;"></div><div class="skel-line" style="height:13px;width:80%;margin-top:1rem;"></div><div class="skel-line" style="height:40px;border-radius:10px;margin-top:1rem;"></div></div>
+      <div class="sp-skeleton" id="skel2"><div class="skel-line" style="height:60px;width:60px;border-radius:16px;margin-bottom:1rem;"></div><div class="skel-line" style="height:18px;width:55%;"></div><div class="skel-line" style="height:13px;width:45%;"></div><div class="skel-line" style="height:13px;width:75%;margin-top:1rem;"></div><div class="skel-line" style="height:40px;border-radius:10px;margin-top:1rem;"></div></div>
+      <div class="sp-skeleton" id="skel3"><div class="skel-line" style="height:60px;width:60px;border-radius:16px;margin-bottom:1rem;"></div><div class="skel-line" style="height:18px;width:65%;"></div><div class="skel-line" style="height:13px;width:40%;"></div><div class="skel-line" style="height:13px;width:80%;margin-top:1rem;"></div><div class="skel-line" style="height:40px;border-radius:10px;margin-top:1rem;"></div></div>
+    </div>
+    <div class="sp-no-results" id="spNoResults">😔 No providers match your filters. Try adjusting your search.</div>
+  </section>
+
+
+<!-- ══ SOFT GATE POPUP ══ -->
+<div class="sg-overlay" id="sgOverlay">
+  <div class="sg-modal">
+    <button class="sg-close" id="sgClose">✕</button>
+    <div class="sg-icon">🔐</div>
+    <h3>Sign in to view provider profiles</h3>
+    <p>Join AlphajiriServices to connect with verified professionals, send job requests, and track your bookings.</p>
+    <a href="login.html" class="sg-btn-primary">Log in</a>
+    <a href="register-form.html" class="sg-btn-ghost">Create free account →</a>
+    <div class="sg-perks">
+      <span>✅ Free to join</span>
+      <span>⭐ Verified providers</span>
+      <span>💬 Direct contact</span>
+    </div>
+  </div>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div>
+      <h3>⚡ AlphajiriServices</h3>
+      <p>Connecting customers with trusted local service providers across Kenya.</p>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="blog.html">Blog</a></li>
+        <li><a href="find_a_job.html">Find a Job</a></li>
+        <li><a href="service-providers.html">Browse Providers</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Support</h4>
+      <ul>
+        <li><a href="help.html">Help Center</a></li>
+        <li><a href="help.html#faq">FAQs</a></li>
+        <li><a href="help.html#contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <ul>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="happiness-pledge.html">Our Pledge</a></li>
+        <li><a href="terms.html">Terms of Service</a></li>
+        <li><a href="privacy.html">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="footer-bottom">© 2026 AlphajiriServices · Built in Kenya 🇰🇪 · <a href="terms.html" style="color:#475569">Terms</a> · <a href="privacy.html" style="color:#475569">Privacy</a></p>
+</footer>
+
+</div>
+<a href="help.html" class="float-help">💬 Help</a>
+
+<script type="module">
+import { app } from "./firebase-init.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, query, where, getDocs }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const db   = getFirestore(app);
+const auth = getAuth(app);
+let allProviders = [];
+let currentUser  = null;
+
+// Track auth state
+onAuthStateChanged(auth, (user) => { currentUser = user; });
+
+// DOM
+const grid      = document.getElementById('spGrid');
+const emptyEl   = document.getElementById('spEmpty');
+const noResults = document.getElementById('spNoResults');
+const countEl   = document.getElementById('spCount');
+const searchEl  = document.getElementById('spSearch');
+const categoryEl= document.getElementById('spCategory');
+const locationEl= document.getElementById('spLocation');
+const availEl   = document.getElementById('spAvailOnly');
+const activePill= document.getElementById('spActivePill');
+const pillLabel = document.getElementById('spPillLabel');
+
+// Read URL params
+const urlParams = new URLSearchParams(window.location.search);
+const urlCat    = urlParams.get('category') || '';
+const urlLoc    = urlParams.get('location')  || '';
+
+// Pre-fill from URL
+if (urlCat) {
+  const label = urlCat.charAt(0).toUpperCase() + urlCat.slice(1);
+  // Try dropdown first, fallback to text search
+  const opts = Array.from(categoryEl.options);
+  const matchOpt = opts.find(o =>
+    o.value.toLowerCase() === urlCat.toLowerCase() ||
+    o.value.toLowerCase().includes(urlCat.toLowerCase()) ||
+    urlCat.toLowerCase().includes(o.value.toLowerCase().split(" /")[0])
+  );
+  if (matchOpt) { categoryEl.value = matchOpt.value; }
+  else { searchEl.value = urlCat; }
+  activePill.classList.add('show');
+  pillLabel.textContent = label;
+  document.getElementById('spHeroTitle').innerHTML = `${label} <span>Providers</span>`;
+  document.getElementById('spHeroSub').textContent = `Browse verified ${label.toLowerCase()} professionals near you.`;
+  document.title = `${label} Providers | AlphajiriServices`;
+}
+if (urlLoc) {
+  const opts = Array.from(locationEl.options);
+  const match = opts.find(o => o.value.toLowerCase() === urlLoc.toLowerCase());
+  if (match) locationEl.value = match.value;
+}
+
+// Clear filter pill
+document.getElementById('spClearPill').addEventListener('click', () => {
+  searchEl.value = '';
+  categoryEl.value = '';
+  activePill.classList.remove('show');
+  document.getElementById('spHeroTitle').innerHTML = 'Our Top <span>Service Providers</span>';
+  document.getElementById('spHeroSub').textContent = 'Browse verified professionals near you. Filter by category, location, or availability — and hire with confidence.';
+  document.title = 'Find Service Providers | AlphajiriServices';
+  applyFilters();
+});
+
+// Load from Firestore
+async function loadProviders() {
+  try {
+    const snap = await getDocs(query(collection(db, 'users'), where('role', '==', 'provider')));
+
+    ['skel1','skel2','skel3'].forEach(id => document.getElementById(id)?.remove());
+
+    if (snap.empty) {
+      emptyEl.style.display = 'block';
+      countEl.textContent = '';
+      return;
+    }
+
+    snap.forEach(doc => allProviders.push({ uid: doc.id, ...doc.data() }));
+
+    // Sort: available first, then by rating desc
+    allProviders.sort((a, b) => {
+      const order = { available: 0, busy: 1, offline: 2 };
+      const diff = (order[a.status] ?? 2) - (order[b.status] ?? 2);
+      return diff !== 0 ? diff : (b.rating || 0) - (a.rating || 0);
+    });
+
+    applyFilters();
+  } catch (err) {
+    console.error('Load error:', err);
+    ['skel1','skel2','skel3'].forEach(id => document.getElementById(id)?.remove());
+    emptyEl.style.display = 'block';
+    emptyEl.querySelector('h3').textContent = 'Could not load providers';
+    emptyEl.querySelector('p').textContent  = 'Check your internet connection and try again.';
+  }
+}
+
+function renderCard(p) {
+  const status  = p.status || 'offline';
+  const name    = `${p.firstname||''} ${p.lastname||''}`.trim();
+  const initial = (p.firstname||'?').charAt(0).toUpperCase();
+  const rating  = p.rating ? parseFloat(p.rating).toFixed(1) : null;
+  const stars   = rating
+    ? '★'.repeat(Math.round(rating)) + '☆'.repeat(5-Math.round(rating))
+    : '☆☆☆☆☆';
+  const skills  = (p.skills || (p.category ? [p.category] : [])).slice(0,3);
+  const phone   = p.phone ? p.phone.replace(/\D/g,'') : null;
+  const waMsg   = encodeURIComponent(`Hi ${p.firstname||'there'}, I found your profile on AlphajiriServices and I'd like to hire you.`);
+  const label   = status === 'available' ? 'Available Now' : status === 'busy' ? 'Busy' : 'Offline';
+
+  return `
+    <div class="sp-card"
+         data-name="${name.toLowerCase()}"
+         data-category="${(p.category||'').toLowerCase()}"
+         data-location="${(p.location||p.county||'').toLowerCase()}"
+         data-status="${status}">
+      <span class="sp-avail-badge ${status}"><span class="sp-avail-dot"></span>${label}</span>
+      <div class="sp-card-header">
+        <div class="sp-avatar">${p.photoURL ? `<img src="${p.photoURL}" alt="${name}">` : initial}</div>
+        <div class="sp-card-meta">
+          <div class="sp-card-name">${name}</div>
+          <div class="sp-card-category">${p.category||'Service Provider'}</div>
+          <div class="sp-card-location">📍 ${p.location||p.county||'Kenya'}</div>
+        </div>
+      </div>
+      <div class="sp-card-body">
+        <div class="sp-card-rating">
+          <span class="sp-stars">${stars}</span>
+          <span class="sp-rating-num">${rating||'New'}</span>
+          <span class="sp-rating-count">(${p.reviewCount||0} reviews)</span>
+        </div>
+        ${p.rate ? `<div class="sp-card-rate">From: <strong>KSh ${Number(p.rate).toLocaleString()}</strong></div>` : ''}
+        <div class="sp-card-tags">${skills.map(s=>`<span class="sp-tag">${s}</span>`).join('')}</div>
+      </div>
+      <div class="sp-card-footer">
+        <button onclick="handleHire('${p.uid}')" class="sp-hire-btn ${status!=='available'?'muted':''}">
+          ${status==='available' ? 'View Profile & Hire' : 'View Profile'}
+        </button>
+        ${phone ? `<a href="https://wa.me/${phone}?text=${waMsg}" class="sp-wa-btn" target="_blank" title="WhatsApp">💬</a>` : ''}
+      </div>
+    </div>`;
+}
+
+function applyFilters() {
+  const q    = searchEl.value.toLowerCase().trim();
+  const cat  = categoryEl.value.toLowerCase();
+  const loc  = locationEl.value.toLowerCase();
+  const avail= availEl.checked;
+
+  if (!allProviders.length) return;
+
+  const filtered = allProviders.filter(p => {
+    const name   = `${p.firstname||''} ${p.lastname||''}`.toLowerCase();
+    const pcat   = (p.category||'').toLowerCase();
+    const ploc   = (p.location||p.county||'').toLowerCase();
+    const pskill = (p.skills||[]).join(' ').toLowerCase();
+    return (!q    || name.includes(q) || pcat.includes(q) || pskill.includes(q))
+        && (!cat  || pcat.includes(cat) || cat.includes(pcat))
+        && (!loc  || ploc.includes(loc))
+        && (!avail || p.status === 'available');
+  });
+
+  emptyEl.style.display    = 'none';
+  noResults.style.display  = filtered.length === 0 ? 'block' : 'none';
+  grid.innerHTML = filtered.map(renderCard).join('');
+  countEl.textContent = `Showing ${filtered.length} provider${filtered.length!==1?'s':''}`;
+}
+
+[searchEl, categoryEl, locationEl, availEl].forEach(el => el.addEventListener('input', applyFilters));
+
+// ── Soft gate logic ────────────────────────────────────────
+const overlay = document.getElementById('sgOverlay');
+document.getElementById('sgClose').addEventListener('click', () => overlay.classList.remove('show'));
+overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.remove('show'); });
+
+window.handleHire = function(uid) {
+  if (currentUser) {
+    window.location.href = `profile.html?id=${uid}`;
+  } else {
+    overlay.classList.add('show');
+  }
+};
+
+loadProviders();
+</script>
+
+</body>
+</html>

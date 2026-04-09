@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Messages | AlphajiriServices</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; height: 100dvh; overflow: hidden; }
+
+    /* ── Page shell ── */
+    .chat-page {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      background: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    /* ── Top bar ── */
+    .chat-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 1.25rem; height: 54px; flex-shrink: 0;
+      background: #fff; border-bottom: 1px solid #e2e8f0;
+    }
+    .chat-logo { font-size: 1rem; font-weight: 900; color: #2563eb; text-decoration: none; }
+    .chat-back  { font-size: 0.85rem; font-weight: 700; color: #64748b; text-decoration: none; }
+
+    /* ── Notification permission banner ── */
+    .notif-banner {
+      display: none;
+      align-items: center; justify-content: space-between; gap: 0.75rem;
+      padding: 0.65rem 1.25rem;
+      background: linear-gradient(135deg, #eff6ff, #dbeafe);
+      border-bottom: 1px solid #bfdbfe;
+      font-size: 0.82rem; color: #1e40af;
+      flex-shrink: 0;
+      animation: slideDown 0.3s ease;
+    }
+    .notif-banner.show { display: flex; }
+    .notif-banner-left { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+    .notif-banner-actions { display: flex; gap: 0.5rem; }
+    .notif-allow-btn {
+      padding: 0.3rem 0.85rem; border-radius: 20px; border: none;
+      background: #2563eb; color: #fff; font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .notif-allow-btn:hover { background: #1d4ed8; }
+    .notif-dismiss-btn {
+      padding: 0.3rem 0.75rem; border-radius: 20px; border: 1px solid #93c5fd;
+      background: transparent; color: #2563eb; font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .notif-dismiss-btn:hover { background: #dbeafe; }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Layout ── */
+    .chat-layout {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* ── Sidebar ── */
+    .chat-sidebar {
+      width: 300px; flex-shrink: 0;
+      display: flex; flex-direction: column;
+      background: #fff; border-right: 1px solid #e2e8f0;
+      overflow: hidden;
+    }
+    .chat-sidebar-header {
+      padding: 1rem 1.25rem; flex-shrink: 0;
+      font-size: 1rem; font-weight: 800; color: #1e293b;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    /* Total unread badge on sidebar header */
+    .sidebar-total-unread {
+      background: #ef4444; color: #fff;
+      font-size: 0.65rem; font-weight: 900;
+      padding: 0.15rem 0.5rem; border-radius: 999px;
+      min-width: 20px; text-align: center;
+      display: none;
+      animation: badgePop 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .sidebar-total-unread.show { display: inline-block; }
+
+    @keyframes badgePop {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .chat-conv-list { flex: 1; overflow-y: auto; }
+    .chat-conv-item {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.85rem 1.25rem; cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+      border-left: 3px solid transparent;
+      transition: background 0.15s;
+      position: relative;
+    }
+    .chat-conv-item:hover  { background: #f8fafc; }
+    .chat-conv-item.active { background: #eff6ff; border-left-color: #2563eb; }
+
+    /* Unread conversation highlight */
+    .chat-conv-item.has-unread {
+      background: #fafbff;
+    }
+    .chat-conv-item.has-unread .chat-conv-name { color: #1e40af; }
+    .chat-conv-item.has-unread .chat-conv-preview { color: #374151; font-weight: 600; }
+
+    .chat-conv-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg,#2563eb,#60a5fa);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 0.95rem; font-weight: 900; flex-shrink: 0;
+      position: relative;
+    }
+
+    /* Online-style dot for unread */
+    .chat-conv-avatar .avatar-unread-dot {
+      position: absolute; bottom: 1px; right: 1px;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #ef4444; border: 2px solid #fff;
+      display: none;
+    }
+    .chat-conv-item.has-unread .avatar-unread-dot { display: block; }
+
+    .chat-conv-info { flex: 1; min-width: 0; }
+    .chat-conv-name    { font-size: 0.88rem; font-weight: 800; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 0.1rem; }
+    .chat-conv-preview { font-size: 0.75rem; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 0.15rem; }
+    .chat-conv-service { font-size: 0.68rem; color: #2563eb; font-weight: 700; background: #eff6ff; padding: 0.1rem 0.4rem; border-radius: 4px; display: inline-block; }
+    .chat-conv-meta    { display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem; flex-shrink: 0; }
+    .chat-conv-time    { font-size: 0.68rem; color: #94a3b8; white-space: nowrap; }
+    .chat-unread       {
+      background: #2563eb; color: #fff; font-size: 0.62rem; font-weight: 900;
+      padding: 0.15rem 0.45rem; border-radius: 999px; min-width: 18px; text-align: center;
+      animation: badgePop 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .chat-empty        { text-align: center; padding: 3rem 1.5rem; color: #94a3b8; }
+    .chat-empty .ei    { font-size: 2.5rem; margin-bottom: 0.75rem; }
+    .chat-empty p      { font-size: 0.85rem; line-height: 1.6; }
+
+    /* ── Chat window ── */
+    .chat-window {
+      flex: 1;
+      display: flex; flex-direction: column;
+      background: #fff;
+      overflow: hidden;
+      min-width: 0;
+      min-height: 0;
+    }
+    .chat-win-header {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.85rem 1.25rem; flex-shrink: 0;
+      border-bottom: 1px solid #e2e8f0; background: #fff;
+      min-height: 60px;
+    }
+    .chat-win-back {
+      background: none; border: none; font-size: 1.4rem;
+      cursor: pointer; color: #64748b; padding: 0.2rem;
+      display: none; line-height: 1; flex-shrink: 0;
+    }
+    .chat-win-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg,#2563eb,#60a5fa);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 0.85rem; font-weight: 900; flex-shrink: 0;
+    }
+    .chat-win-name { font-size: 0.95rem; font-weight: 800; color: #1e293b; line-height: 1.2; }
+    .chat-win-sub  { font-size: 0.72rem; color: #64748b; margin-top: 0.1rem; }
+
+    /* ── Messages scroll area ── */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 1rem;
+      display: flex; flex-direction: column; gap: 0.5rem;
+      min-height: 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    /* ── Date divider ── */
+    .msg-date {
+      display: flex; align-items: center; gap: 0.75rem;
+      margin: 0.5rem 0; color: #94a3b8; font-size: 0.72rem; font-weight: 600;
+    }
+    .msg-date::before, .msg-date::after { content: ""; flex: 1; height: 1px; background: #e2e8f0; }
+
+    /* ── Message rows ── */
+    .msg-row { display: flex; align-items: flex-end; gap: 8px; width: 100%; box-sizing: border-box; }
+    .msg-row.mine { flex-direction: row-reverse; }
+
+    .msg-avatar-sm {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: linear-gradient(135deg,#8b5cf6,#6d28d9);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 0.65rem; font-weight: 900;
+      flex: 0 0 26px; align-self: flex-end;
+    }
+    .msg-row.mine .msg-avatar-sm { background: linear-gradient(135deg,#2563eb,#60a5fa); }
+
+    .msg-content { display: flex; flex-direction: column; flex: 1; min-width: 0; max-width: calc(100% - 60px); }
+    .msg-row.mine .msg-content { align-items: flex-end; }
+
+    .msg-bubble {
+      display: table;
+      padding: 10px 14px;
+      border-radius: 18px;
+      font-size: 15px;
+      line-height: 1.5;
+      max-width: 100%;
+      min-width: 48px;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      white-space: normal;
+      box-sizing: border-box;
+      table-layout: fixed;
+      width: auto;
+    }
+    .msg-row.mine .msg-bubble {
+      background: #2563eb;
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-row:not(.mine) .msg-bubble {
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid #e2e8f0;
+      border-bottom-left-radius: 4px;
+    }
+
+    /* New message animation */
+    .msg-row.new-msg .msg-bubble {
+      animation: msgSlideIn 0.25s ease;
+    }
+    @keyframes msgSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-time { font-size: 0.65rem; color: #94a3b8; margin-top: 0.2rem; padding: 0 0.15rem; }
+
+    /* ── System message ── */
+    .msg-system {
+      text-align: center; font-size: 0.75rem; color: #64748b;
+      background: #f8fafc; border: 1px solid #e2e8f0;
+      border-radius: 8px; padding: 0.4rem 0.9rem;
+      margin: 0.25rem auto; max-width: 85%;
+    }
+
+    /* ── Placeholder ── */
+    .chat-placeholder {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      color: #94a3b8; text-align: center; padding: 2rem;
+    }
+    .chat-placeholder .pi   { font-size: 3rem; margin-bottom: 1rem; }
+    .chat-placeholder h3    { font-size: 1rem; color: #1e293b; font-weight: 800; margin-bottom: 0.4rem; }
+    .chat-placeholder p     { font-size: 0.85rem; line-height: 1.6; max-width: 220px; }
+
+    /* ── Input area ── */
+    .chat-input-area {
+      display: flex; align-items: flex-end; gap: 0.6rem;
+      padding: 0.75rem 1rem;
+      border-top: 1px solid #e2e8f0;
+      background: #fff;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 10;
+    }
+    .chat-input {
+      flex: 1;
+      padding: 0.65rem 1rem;
+      border-radius: 22px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      font-size: 0.9rem;
+      font-family: inherit;
+      line-height: 1.4;
+      resize: none;
+      min-height: 42px;
+      max-height: 120px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .chat-input:focus  { border-color: #2563eb; background: #fff; }
+    .chat-input:disabled { opacity: 0.5; cursor: not-allowed; }
+    .chat-send-btn {
+      width: 42px; height: 42px; border-radius: 50%; border: none;
+      background: #2563eb; color: #fff; font-size: 1rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: transform 0.15s, background 0.2s;
+    }
+    .chat-send-btn:hover    { transform: scale(1.08); background: #1d4ed8; }
+    .chat-send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    /* ── Loading ── */
+    .chat-loading { text-align: center; padding: 2rem; color: #94a3b8; font-size: 0.88rem; }
+
+    /* ── In-app toast notification (new message from background chat) ── */
+    .msg-toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem;
+      background: #0f172a; color: #fff;
+      border-radius: 14px;
+      box-shadow: 0 8px 32px rgba(0,0,0,.28), 0 0 0 1px rgba(255,255,255,0.05);
+      transform: translateY(90px) scale(0.96); opacity: 0;
+      transition: transform .35s cubic-bezier(0.34,1.56,0.64,1), opacity .25s ease;
+      z-index: 9999;
+      min-width: 260px; max-width: 340px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .msg-toast.show {
+      transform: translateY(0) scale(1); opacity: 1;
+    }
+    .msg-toast-inner {
+      display: flex; align-items: center; gap: 0.85rem;
+      padding: 0.85rem 1.1rem;
+    }
+    .msg-toast-avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: linear-gradient(135deg,#8b5cf6,#6d28d9);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 0.9rem; font-weight: 900;
+      flex-shrink: 0;
+    }
+    .msg-toast-body { flex: 1; min-width: 0; }
+    .msg-toast-name {
+      font-size: 0.82rem; font-weight: 800; color: #f1f5f9;
+      margin-bottom: 0.15rem;
+    }
+    .msg-toast-text {
+      font-size: 0.78rem; color: #94a3b8;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .msg-toast-close {
+      background: none; border: none; color: #64748b;
+      font-size: 1rem; cursor: pointer; padding: 0.2rem;
+      line-height: 1; flex-shrink: 0; align-self: flex-start;
+    }
+    .msg-toast-close:hover { color: #fff; }
+    /* Progress bar that auto-dismisses */
+    .msg-toast-bar {
+      height: 3px;
+      background: linear-gradient(90deg, #2563eb, #60a5fa);
+      width: 100%;
+      transform-origin: left;
+      animation: none;
+    }
+    .msg-toast.show .msg-toast-bar {
+      animation: toastProgress 5s linear forwards;
+    }
+    @keyframes toastProgress {
+      from { transform: scaleX(1); }
+      to   { transform: scaleX(0); }
+    }
+
+    /* ── General toast (system messages) ── */
+    .toast {
+      position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: #0f172a; color: #fff; padding: 0.85rem 1.4rem;
+      border-radius: 12px; font-size: 0.88rem; font-weight: 600;
+      box-shadow: 0 8px 32px rgba(0,0,0,.3);
+      opacity: 0;
+      transition: transform .3s, opacity .3s; z-index: 9998;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* ── Mobile ── */
+    @media (max-width: 768px) {
+      .chat-sidebar { width: 100%; position: absolute; top: 54px; left: 0; right: 0; bottom: 0; z-index: 10; transition: transform .3s; }
+      .chat-sidebar.hidden { transform: translateX(-100%); }
+      .chat-window  { position: absolute; top: 54px; left: 0; right: 0; bottom: 0; z-index: 5; transform: translateX(100%); transition: transform .3s; }
+      .chat-window.visible  { transform: translateX(0); z-index: 11; }
+      .chat-win-back { display: block; }
+      .chat-layout { position: relative; overflow: visible; }
+      .msg-toast { bottom: 1rem; right: 1rem; left: 1rem; max-width: none; min-width: unset; }
+    }
+  </style>
+</head>
+<body>
+<div class="chat-page">
+
+<script type="module">
+import { app } from "./firebase-init.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, collection, addDoc,
+  query, where, orderBy, onSnapshot, updateDoc,
+  serverTimestamp, getDocs
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const auth = getAuth(app);
+const db   = getFirestore(app);
+const params = new URLSearchParams(window.location.search);
+const openRequestId = params.get("requestId");
+
+let currentUser   = null;
+let activeRoomId  = null;
+let unsubMessages = null;
+let myName        = "";
+
+// Track per-room listeners so we can watch all rooms for notifications
+const roomListeners = new Map();
+// Cache latest message counts to detect new ones
+const lastMsgCount  = new Map();
+// Track notification permission state
+let notifPermission = Notification?.permission ?? "default";
+
+// ── Notification helpers ──────────────────────────────────────────
+
+function requestNotificationPermission() {
+  if (!("Notification" in window)) return;
+  Notification.requestPermission().then(p => {
+    notifPermission = p;
+    hideBanner();
+    if (p === "granted") showToast("✅ Notifications enabled!");
+  });
+}
+
+function showNotificationBanner() {
+  if (!("Notification" in window)) return;
+  if (Notification.permission !== "default") return;
+  document.getElementById("notifBanner")?.classList.add("show");
+}
+
+function hideBanner() {
+  document.getElementById("notifBanner")?.classList.remove("show");
+}
+
+function sendBrowserNotification(title, body, requestId) {
+  if (!("Notification" in window)) return;
+  if (Notification.permission !== "granted") return;
+  // Don't notify for the currently open room if the tab is focused
+  if (requestId === activeRoomId && document.visibilityState === "visible") return;
+
+  try {
+    const n = new Notification(title, {
+      body,
+      icon: "/favicon.ico",         // use your app icon if available
+      badge: "/favicon.ico",
+      tag: `alphajiri-msg-${requestId}`,  // groups notifications per room
+      renotify: true,
+    });
+    n.onclick = () => {
+      window.focus();
+      window.openChat(requestId);
+      n.close();
+    };
+  } catch(e) {
+    // Notification API may be blocked in some contexts — fail silently
+  }
+}
+
+// ── In-app message toast ──────────────────────────────────────────
+
+let toastTimer = null;
+
+function showMsgToast(senderName, text, requestId) {
+  // Don't show in-app toast if this room is already open and visible
+  if (requestId === activeRoomId && document.visibilityState === "visible") return;
+
+  const toast   = document.getElementById("msgToast");
+  const initial = senderName.charAt(0).toUpperCase();
+
+  document.getElementById("msgToastAvatar").textContent = initial;
+  document.getElementById("msgToastName").textContent   = senderName;
+  document.getElementById("msgToastText").textContent   = text.length > 60 ? text.slice(0,60)+"…" : text;
+
+  // Store requestId so clicking opens the right chat
+  toast.dataset.requestId = requestId;
+
+  // Force restart animation by removing + adding class
+  toast.classList.remove("show");
+  void toast.offsetWidth; // reflow
+  toast.classList.add("show");
+
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => dismissMsgToast(), 5200);
+}
+
+function dismissMsgToast() {
+  const toast = document.getElementById("msgToast");
+  toast.classList.remove("show");
+}
+
+// ── Tab title unread counter ──────────────────────────────────────
+
+function updatePageTitle(totalUnread) {
+  const base = "Messages | AlphajiriServices";
+  document.title = totalUnread > 0 ? `(${totalUnread}) ${base}` : base;
+}
+
+// ── Unread badge helpers ──────────────────────────────────────────
+
+function updateTotalUnreadBadge(requests) {
+  let total = 0;
+  requests.forEach(r => {
+    const isCustomer = currentUser && currentUser.uid === r.customerUid;
+    total += isCustomer ? (r.unreadCustomer || 0) : (r.unreadProvider || 0);
+  });
+
+  const badge = document.getElementById("sidebarTotalUnread");
+  if (!badge) return;
+  if (total > 0) {
+    badge.textContent = total > 99 ? "99+" : total;
+    badge.classList.add("show");
+  } else {
+    badge.classList.remove("show");
+  }
+  updatePageTitle(total);
+}
+
+// ── Auth & setup ─────────────────────────────────────────────────
+
+onAuthStateChanged(auth, async user => {
+  if (!user) { window.location.href = "login.html"; return; }
+  currentUser = user;
+
+  const snap = await getDoc(doc(db,"users",user.uid));
+  const u = snap.exists() ? snap.data() : {};
+  myName = [u.firstname, u.lastname].filter(Boolean).join(" ") || user.email.split("@")[0];
+
+  await loadConversations();
+
+  // Show notification permission banner after a short delay
+  setTimeout(showNotificationBanner, 1500);
+
+  if (openRequestId) openChat(openRequestId);
+});
+
+// ── Load & watch conversations ────────────────────────────────────
+
+async function loadConversations() {
+  const [custSnap, provSnap] = await Promise.all([
+    getDocs(query(collection(db,"requests"), where("customerUid","==",currentUser.uid))),
+    getDocs(query(collection(db,"requests"), where("providerUid","==",currentUser.uid)))
+  ]);
+
+  const seen = new Set();
+  const requests = [];
+  [...custSnap.docs, ...provSnap.docs].forEach(d => {
+    if (!seen.has(d.id)) { seen.add(d.id); requests.push({id:d.id,...d.data()}); }
+  });
+
+  const active = requests.filter(r => !["declined","dropped"].includes(r.status));
+  active.sort((a,b)=>(b.lastMessageAt?.seconds||b.createdAt?.seconds||0)-(a.lastMessageAt?.seconds||a.createdAt?.seconds||0));
+
+  renderConvList(active);
+  updateTotalUnreadBadge(active);
+
+  // Set up background listeners for all rooms (for notifications)
+  active.forEach(r => watchRoomForNotifications(r));
+}
+
+// Watch a room in the background to fire notifications when new messages arrive
+function watchRoomForNotifications(request) {
+  const rid = request.id;
+  if (roomListeners.has(rid)) return; // already watching
+
+  const msgsQ = query(
+    collection(db,"requests",rid,"messages"),
+    orderBy("createdAt","asc")
+  );
+
+  let initialized = false;
+
+  const unsub = onSnapshot(msgsQ, snap => {
+    const count = snap.size;
+
+    if (!initialized) {
+      // Record baseline — don't fire notifications for existing messages
+      lastMsgCount.set(rid, count);
+      initialized = true;
+      return;
+    }
+
+    const prev = lastMsgCount.get(rid) ?? count;
+    if (count <= prev) { lastMsgCount.set(rid, count); return; }
+
+    // New message(s) arrived
+    lastMsgCount.set(rid, count);
+
+    // Get the latest message
+    const docs = snap.docs;
+    const latest = docs[docs.length - 1]?.data();
+    if (!latest) return;
+
+    // Don't notify about my own messages
+    if (latest.senderUid === currentUser?.uid) return;
+    if (latest.type === "system") return;
+
+    const senderName = latest.senderName || "Someone";
+    const text       = latest.text || "";
+
+    // 1. Browser notification
+    sendBrowserNotification(`💬 ${senderName}`, text, rid);
+
+    // 2. In-app toast
+    showMsgToast(senderName, text, rid);
+
+    // 3. Update conversation list unread badge
+    updateConvItemUnread(request, rid);
+  });
+
+  roomListeners.set(rid, unsub);
+}
+
+// Increment the unread badge for a specific conversation item
+function updateConvItemUnread(request, rid) {
+  const item = document.getElementById(`conv-${rid}`);
+  if (!item) return;
+
+  // Add unread styling
+  item.classList.add("has-unread");
+
+  const meta = item.querySelector(".chat-conv-meta");
+  let badge  = item.querySelector(".chat-unread");
+
+  if (badge) {
+    const current = parseInt(badge.textContent, 10) || 0;
+    badge.textContent = current + 1;
+    // Restart pop animation
+    badge.style.animation = "none";
+    void badge.offsetWidth;
+    badge.style.animation = "";
+  } else if (meta) {
+    badge = document.createElement("div");
+    badge.className = "chat-unread";
+    badge.textContent = "1";
+    meta.appendChild(badge);
+  }
+
+  // Bump total unread badge
+  const totalBadge = document.getElementById("sidebarTotalUnread");
+  if (totalBadge) {
+    const prev = parseInt(totalBadge.textContent, 10) || 0;
+    const next = prev + 1;
+    totalBadge.textContent = next > 99 ? "99+" : next;
+    totalBadge.classList.add("show");
+    updatePageTitle(next);
+  }
+}
+
+// ── Render conversation list ──────────────────────────────────────
+
+function renderConvList(requests) {
+  const list = document.getElementById("convList");
+  if (!requests.length) {
+    list.innerHTML = `<div class="chat-empty"><div class="ei">💬</div><p>No conversations yet.<br>Send a job request to start chatting.</p></div>`;
+    return;
+  }
+  list.innerHTML = requests.map(r => {
+    const isCustomer = currentUser.uid === r.customerUid;
+    const otherName  = isCustomer ? (r.providerName||"Provider") : (r.customerName||"Customer");
+    const initial    = otherName.charAt(0).toUpperCase();
+    const preview    = r.lastMessage || "No messages yet";
+    const timeStr    = r.lastMessageAt ? fmtTime(r.lastMessageAt) : "";
+    const unread     = isCustomer ? (r.unreadCustomer||0) : (r.unreadProvider||0);
+    const hasUnread  = unread > 0;
+    return `
+      <div class="chat-conv-item${hasUnread?" has-unread":""}" id="conv-${r.id}" onclick="openChat('${r.id}')">
+        <div class="chat-conv-avatar">
+          ${initial}
+          <span class="avatar-unread-dot"></span>
+        </div>
+        <div class="chat-conv-info">
+          <div class="chat-conv-name">${otherName}</div>
+          <div class="chat-conv-preview">${escHtml(preview)}</div>
+          <div class="chat-conv-service">🔧 ${r.service||""}</div>
+        </div>
+        <div class="chat-conv-meta">
+          ${timeStr?`<div class="chat-conv-time">${timeStr}</div>`:""}
+          ${hasUnread?`<div class="chat-unread">${unread}</div>`:""}
+        </div>
+      </div>`;
+  }).join("");
+}
+
+// ── Open a chat room ──────────────────────────────────────────────
+
+window.openChat = async function(requestId) {
+  activeRoomId = requestId;
+
+  document.querySelectorAll(".chat-conv-item").forEach(el=>el.classList.remove("active"));
+  const convItem = document.getElementById(`conv-${requestId}`);
+  convItem?.classList.add("active");
+  convItem?.classList.remove("has-unread");
+
+  const reqSnap = await getDoc(doc(db,"requests",requestId));
+  if (!reqSnap.exists()) return;
+  const r = {id:reqSnap.id,...reqSnap.data()};
+  const isCustomer = currentUser.uid === r.customerUid;
+  const otherName  = isCustomer ? (r.providerName||"Provider") : (r.customerName||"Customer");
+
+  document.getElementById("chatWinAvatar").textContent    = otherName.charAt(0).toUpperCase();
+  document.getElementById("chatWinAvatar").style.display  = "flex";
+  document.getElementById("chatWinName").textContent      = otherName;
+  document.getElementById("chatWinSub").textContent       = `🔧 ${r.service||""} · ${r.location||""}`;
+  document.getElementById("chatWinInfo").style.display    = "block";
+  document.getElementById("chatInputArea").style.visibility = "visible";
+  const ph = document.getElementById("chatPlaceholder");
+  if (ph) ph.style.display = "none";
+
+  document.querySelector(".chat-sidebar")?.classList.add("hidden");
+  document.querySelector(".chat-window")?.classList.add("visible");
+
+  if (unsubMessages) unsubMessages();
+
+  const msgsQ = query(collection(db,"requests",requestId,"messages"), orderBy("createdAt","asc"));
+  unsubMessages = onSnapshot(msgsQ, snap => {
+    renderMessages(snap, r);
+    // Mark as read
+    const field = isCustomer ? "unreadCustomer" : "unreadProvider";
+    updateDoc(doc(db,"requests",requestId),{[field]:0}).catch(()=>{});
+
+    // Clear unread UI
+    const badge = document.querySelector(`#conv-${requestId} .chat-unread`);
+    if (badge) {
+      // Reduce total badge
+      const totalBadge = document.getElementById("sidebarTotalUnread");
+      if (totalBadge) {
+        const badgeVal = parseInt(badge.textContent, 10) || 0;
+        const prev     = parseInt(totalBadge.textContent, 10) || 0;
+        const next     = Math.max(0, prev - badgeVal);
+        if (next === 0) {
+          totalBadge.classList.remove("show");
+          updatePageTitle(0);
+        } else {
+          totalBadge.textContent = next > 99 ? "99+" : next;
+          updatePageTitle(next);
+        }
+      }
+      badge.remove();
+    }
+    convItem?.classList.remove("has-unread");
+  });
+
+  document.getElementById("chatMsgInput").disabled = false;
+  document.getElementById("chatSendBtn").disabled  = false;
+  document.getElementById("chatMsgInput").focus();
+
+  // Dismiss any toast for this room
+  const toast = document.getElementById("msgToast");
+  if (toast.dataset.requestId === requestId) dismissMsgToast();
+};
+
+// ── Render messages ───────────────────────────────────────────────
+
+let prevMsgCount = 0;
+
+function renderMessages(snap, request) {
+  const container = document.getElementById("chatMessages");
+  if (!container) return;
+
+  if (snap.empty) {
+    container.innerHTML = `<div class="msg-system">👋 Start the conversation about <strong>${escHtml(request.service||"")}</strong></div>`;
+    prevMsgCount = 0;
+    return;
+  }
+
+  const isNewMessage = snap.size > prevMsgCount && prevMsgCount > 0;
+  prevMsgCount = snap.size;
+
+  let lastDate = "";
+  let html = "";
+
+  snap.forEach((d, i) => {
+    const msg   = d.data();
+    const mine  = msg.senderUid === currentUser.uid;
+    const ts    = msg.createdAt?.toDate?.() || new Date();
+    const dateS = ts.toLocaleDateString("en-KE",{weekday:"short",month:"short",day:"numeric"});
+    const timeS = ts.toLocaleTimeString("en-KE",{hour:"2-digit",minute:"2-digit"});
+    const init  = (msg.senderName||"?").charAt(0).toUpperCase();
+    // Mark last message as new for animation
+    const isLast = i === snap.size - 1;
+
+    if (dateS !== lastDate) {
+      html += `<div class="msg-date"><span>${dateS}</span></div>`;
+      lastDate = dateS;
+    }
+
+    if (msg.type === "system") {
+      html += `<div class="msg-system">${escHtml(msg.text||"")}</div>`;
+    } else {
+      html += `
+        <div class="msg-row ${mine?"mine":""}${isNewMessage && isLast?" new-msg":""}">
+          <div class="msg-avatar-sm">${init}</div>
+          <div class="msg-content">
+            <div class="msg-bubble">${escHtml(msg.text||"")}</div>
+            <div class="msg-time">${timeS}</div>
+          </div>
+        </div>`;
+    }
+  });
+
+  container.innerHTML = html;
+  container.scrollTop = container.scrollHeight;
+}
+
+// ── Send message ──────────────────────────────────────────────────
+
+async function sendMessage() {
+  if (!activeRoomId || !currentUser) return;
+  const input = document.getElementById("chatMsgInput");
+  const text  = input?.value.trim();
+  if (!text) return;
+
+  input.value = "";
+  autoResize(input);
+
+  const reqSnap = await getDoc(doc(db,"requests",activeRoomId));
+  const r = reqSnap.data();
+  const isCustomer = currentUser.uid === r.customerUid;
+  const unreadField = isCustomer ? "unreadProvider" : "unreadCustomer";
+
+  await addDoc(collection(db,"requests",activeRoomId,"messages"),{
+    text, senderUid:currentUser.uid, senderName:myName,
+    createdAt:serverTimestamp(), type:"text"
+  });
+
+  await updateDoc(doc(db,"requests",activeRoomId),{
+    lastMessage:   text.length>60 ? text.slice(0,60)+"…" : text,
+    lastMessageAt: serverTimestamp(),
+    [unreadField]: (r[unreadField]||0)+1
+  });
+}
+
+function autoResize(el) {
+  el.style.height = "42px";
+  el.style.height = Math.min(el.scrollHeight, 120)+"px";
+}
+
+// ── Mobile back ───────────────────────────────────────────────────
+
+window.goBackToList = function() {
+  document.querySelector(".chat-sidebar")?.classList.remove("hidden");
+  document.querySelector(".chat-window")?.classList.remove("visible");
+  activeRoomId = null;
+  if (unsubMessages) unsubMessages();
+};
+
+// ── DOM ready wiring ──────────────────────────────────────────────
+
+document.addEventListener("DOMContentLoaded", () => {
+  const sendBtn = document.getElementById("chatSendBtn");
+  const input   = document.getElementById("chatMsgInput");
+
+  sendBtn?.addEventListener("click", sendMessage);
+  input?.addEventListener("keydown", e => {
+    if (e.key==="Enter" && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+  });
+  input?.addEventListener("input", () => autoResize(input));
+
+  // Notification banner buttons
+  document.getElementById("notifAllowBtn")?.addEventListener("click", requestNotificationPermission);
+  document.getElementById("notifDismissBtn")?.addEventListener("click", hideBanner);
+
+  // Toast click → open that chat
+  document.getElementById("msgToast")?.addEventListener("click", (e) => {
+    if (e.target.closest(".msg-toast-close")) { dismissMsgToast(); return; }
+    const rid = document.getElementById("msgToast").dataset.requestId;
+    if (rid) { window.openChat(rid); dismissMsgToast(); }
+  });
+
+  document.getElementById("msgToastCloseBtn")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    dismissMsgToast();
+  });
+});
+
+// ── Helpers ───────────────────────────────────────────────────────
+
+function showToast(msg) {
+  const t = document.getElementById("chatToast");
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 3000);
+}
+
+function fmtTime(ts) {
+  if (!ts) return "";
+  const d = ts.toDate ? ts.toDate() : new Date(ts.seconds*1000);
+  const diff = Math.floor((Date.now()-d)/60000);
+  if (diff<1)    return "just now";
+  if (diff<60)   return `${diff}m ago`;
+  if (diff<1440) return `${Math.floor(diff/60)}h ago`;
+  return d.toLocaleDateString("en-KE",{month:"short",day:"numeric"});
+}
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;")
+    .replace(/\n/g,"<br>");
+}
+</script>
+
+<!-- Topbar -->
+<div class="chat-topbar">
+  <a href="home.html" class="chat-logo">⚡ AlphajiriServices</a>
+  <a href="javascript:history.back()" class="chat-back">← Back</a>
+</div>
+
+<!-- Notification permission banner -->
+<div class="notif-banner" id="notifBanner">
+  <div class="notif-banner-left">
+    🔔 <span>Get notified when you receive new messages</span>
+  </div>
+  <div class="notif-banner-actions">
+    <button class="notif-allow-btn" id="notifAllowBtn">Enable Notifications</button>
+    <button class="notif-dismiss-btn" id="notifDismissBtn">Not now</button>
+  </div>
+</div>
+
+<!-- Layout -->
+<div class="chat-layout">
+
+  <!-- Sidebar -->
+  <div class="chat-sidebar" id="chatSidebar">
+    <div class="chat-sidebar-header">
+      💬 Messages
+      <span class="sidebar-total-unread" id="sidebarTotalUnread">0</span>
+    </div>
+    <div class="chat-conv-list" id="convList">
+      <div class="chat-loading">Loading conversations…</div>
+    </div>
+  </div>
+
+  <!-- Chat window -->
+  <div class="chat-window" id="chatWindow">
+
+    <div class="chat-win-header" id="chatWinHeader">
+      <button class="chat-win-back" onclick="goBackToList()">←</button>
+      <div class="chat-win-avatar" id="chatWinAvatar" style="display:none">?</div>
+      <div id="chatWinInfo" style="display:none">
+        <div class="chat-win-name" id="chatWinName">—</div>
+        <div class="chat-win-sub" id="chatWinSub">—</div>
+      </div>
+    </div>
+
+    <div class="chat-placeholder" id="chatPlaceholder">
+      <div class="pi">💬</div>
+      <h3>Select a conversation</h3>
+      <p>Choose a job from the left to start chatting</p>
+    </div>
+
+    <div class="chat-messages" id="chatMessages"></div>
+
+    <div class="chat-input-area" id="chatInputArea" style="visibility:hidden">
+      <textarea class="chat-input" id="chatMsgInput" placeholder="Type a message… (Enter to send)" rows="1" disabled></textarea>
+      <button class="chat-send-btn" id="chatSendBtn" disabled>➤</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- In-app message toast notification -->
+<div class="msg-toast" id="msgToast" role="alert" aria-live="polite">
+  <div class="msg-toast-inner">
+    <div class="msg-toast-avatar" id="msgToastAvatar">?</div>
+    <div class="msg-toast-body">
+      <div class="msg-toast-name" id="msgToastName">New message</div>
+      <div class="msg-toast-text" id="msgToastText"></div>
+    </div>
+    <button class="msg-toast-close" id="msgToastCloseBtn" aria-label="Dismiss">✕</button>
+  </div>
+  <div class="msg-toast-bar"></div>
+</div>
+
+<!-- System toast -->
+<div class="toast" id="chatToast"></div>
+
+</div>
+</body>
+</html>

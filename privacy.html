@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy | AlphajiriServices</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .legal-hero {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      padding: 4rem 1.5rem 3rem;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .legal-hero-badge {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25);
+      color: #6ee7b7; font-size: 0.72rem; font-weight: 700;
+      padding: 0.3rem 0.9rem; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+    }
+    .legal-hero h1 {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 900; color: #f1f5f9; margin-bottom: 0.6rem;
+    }
+    .legal-hero-meta { font-size: 0.82rem; color: #475569; }
+
+    .legal-layout {
+      max-width: 860px; margin: 0 auto;
+      padding: 3rem 1.5rem 5rem;
+      display: grid; grid-template-columns: 200px 1fr; gap: 3rem;
+      align-items: start;
+    }
+    @media(max-width: 720px) {
+      .legal-layout { grid-template-columns: 1fr; gap: 1.5rem; }
+      .legal-toc { position: static !important; }
+    }
+    .legal-toc {
+      position: sticky; top: 80px;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.25rem;
+    }
+    .legal-toc-title {
+      font-size: 0.7rem; font-weight: 800; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.75rem;
+    }
+    .legal-toc a {
+      display: block; font-size: 0.78rem; color: var(--text-muted);
+      text-decoration: none; padding: 0.3rem 0;
+      border-left: 2px solid transparent;
+      padding-left: 0.6rem; transition: all 0.15s; line-height: 1.4;
+    }
+    .legal-toc a:hover { color: #10b981; border-left-color: #10b981; }
+
+    .legal-content h2 {
+      font-size: 1.15rem; font-weight: 900; color: var(--text);
+      margin: 2.5rem 0 0.75rem; padding-top: 0.5rem;
+      border-top: 1px solid var(--border);
+    }
+    .legal-content h2:first-child { margin-top: 0; border-top: none; }
+    .legal-content h3 {
+      font-size: 0.95rem; font-weight: 800; color: var(--text);
+      margin: 1.25rem 0 0.5rem;
+    }
+    .legal-content p {
+      font-size: 0.9rem; color: var(--text-muted);
+      line-height: 1.75; margin-bottom: 0.85rem;
+    }
+    .legal-content ul {
+      margin: 0.5rem 0 1rem 1.25rem;
+    }
+    .legal-content ul li {
+      font-size: 0.88rem; color: var(--text-muted);
+      line-height: 1.7; margin-bottom: 0.35rem;
+    }
+    .legal-highlight {
+      background: rgba(16,185,129,0.06);
+      border: 1px solid rgba(16,185,129,0.18);
+      border-left: 3px solid #10b981;
+      border-radius: 0 10px 10px 0;
+      padding: 0.9rem 1.1rem; margin: 1rem 0;
+      font-size: 0.87rem; color: var(--text); line-height: 1.6;
+    }
+    .legal-warn {
+      background: rgba(245,158,11,0.06);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-left: 3px solid #f59e0b;
+      border-radius: 0 10px 10px 0;
+      padding: 0.9rem 1.1rem; margin: 1rem 0;
+      font-size: 0.87rem; color: var(--text); line-height: 1.6;
+    }
+    .data-table {
+      width: 100%; border-collapse: collapse;
+      margin: 1rem 0; font-size: 0.83rem;
+    }
+    .data-table th {
+      background: var(--bg-secondary);
+      color: var(--text); font-weight: 800;
+      padding: 0.6rem 0.9rem; text-align: left;
+      border: 1px solid var(--border); font-size: 0.78rem;
+    }
+    .data-table td {
+      padding: 0.6rem 0.9rem; color: var(--text-muted);
+      border: 1px solid var(--border); line-height: 1.55;
+    }
+    .data-table tr:hover td { background: var(--bg-secondary); }
+    .legal-contact-box {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.5rem;
+      margin-top: 2.5rem; text-align: center;
+    }
+    .legal-contact-box h3 { color: var(--text); margin-bottom: 0.5rem; }
+    .legal-contact-box p { font-size: 0.85rem; margin-bottom: 1rem; }
+    .legal-contact-box a {
+      display: inline-block; padding: 0.65rem 1.5rem;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff; border-radius: 8px; font-weight: 800;
+      font-size: 0.85rem; text-decoration: none;
+    }
+    .rights-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr));
+      gap: 0.75rem; margin: 1rem 0;
+    }
+    .right-card {
+      background: var(--bg-secondary); border: 1px solid var(--border);
+      border-radius: 10px; padding: 0.9rem;
+    }
+    .right-card-icon { font-size: 1.2rem; margin-bottom: 0.35rem; }
+    .right-card-title { font-size: 0.8rem; font-weight: 800; color: var(--text); margin-bottom: 0.2rem; }
+    .right-card-desc { font-size: 0.72rem; color: var(--text-muted); line-height: 1.5; }
+  </style>
+</head>
+<body>
+<div class="page-wrapper">
+<script type="module" src="navbar.js"></script>
+<div id="navbar-placeholder"></div>
+
+<div class="legal-hero">
+  <div class="legal-hero-badge">🔒 Privacy</div>
+  <h1>Privacy Policy</h1>
+  <div class="legal-hero-meta">Last updated: March 2026 · We keep this simple and honest</div>
+</div>
+
+<div class="legal-layout">
+
+  <nav class="legal-toc">
+    <div class="legal-toc-title">Contents</div>
+    <a href="#overview">1. Overview</a>
+    <a href="#collect">2. What We Collect</a>
+    <a href="#use">3. How We Use It</a>
+    <a href="#sharing">4. Sharing</a>
+    <a href="#storage">5. Storage & Security</a>
+    <a href="#cookies">6. Cookies</a>
+    <a href="#rights">7. Your Rights</a>
+    <a href="#children">8. Children</a>
+    <a href="#changes">9. Changes</a>
+    <a href="#contact">10. Contact</a>
+  </nav>
+
+  <div class="legal-content">
+
+    <div class="legal-highlight">
+      🔒 Your privacy matters to us. We only collect what we need to run the platform, we never sell your data, and we give you control over what you share.
+    </div>
+
+    <h2 id="overview">1. Overview</h2>
+    <p>This Privacy Policy explains how AlphajiriServices ("we", "us", "our") collects, uses, and protects your personal information when you use our platform at <strong>alphajiriservices-dc0c9.web.app</strong> and related services.</p>
+    <p>By using AlphajiriServices, you consent to the practices described in this policy.</p>
+
+    <h2 id="collect">2. What We Collect</h2>
+    <h3>Information you give us directly</h3>
+    <table class="data-table">
+      <tr>
+        <th>Data</th>
+        <th>When collected</th>
+        <th>Required?</th>
+      </tr>
+      <tr>
+        <td>Name, email address</td>
+        <td>Account registration</td>
+        <td>Yes</td>
+      </tr>
+      <tr>
+        <td>Phone number</td>
+        <td>Profile setup</td>
+        <td>Recommended</td>
+      </tr>
+      <tr>
+        <td>Location / area</td>
+        <td>Profile setup</td>
+        <td>Yes (for matching)</td>
+      </tr>
+      <tr>
+        <td>Profile photo</td>
+        <td>Optional upload</td>
+        <td>No</td>
+      </tr>
+      <tr>
+        <td>National ID photo + selfie</td>
+        <td>Provider ID verification only</td>
+        <td>Providers only</td>
+      </tr>
+      <tr>
+        <td>M-Pesa number</td>
+        <td>Payment processing</td>
+        <td>At payment time</td>
+      </tr>
+      <tr>
+        <td>Job details, messages, reviews</td>
+        <td>Platform use</td>
+        <td>Yes (for service)</td>
+      </tr>
+    </table>
+
+    <h3>Information collected automatically</h3>
+    <ul>
+      <li>Browser type and device information</li>
+      <li>Pages visited and time spent on the platform</li>
+      <li>IP address (for security and fraud prevention)</li>
+      <li>Firebase Analytics usage data (anonymised)</li>
+    </ul>
+
+    <h2 id="use">3. How We Use Your Information</h2>
+    <p>We use your data to:</p>
+    <ul>
+      <li>Create and manage your account</li>
+      <li>Match customers with suitable service providers</li>
+      <li>Process payments and manage escrow</li>
+      <li>Verify provider identities and prevent fraud</li>
+      <li>Send you job updates, messages, and important account notifications</li>
+      <li>Improve the platform through anonymised analytics</li>
+      <li>Resolve disputes between customers and providers</li>
+      <li>Comply with applicable Kenyan laws</li>
+    </ul>
+    <div class="legal-warn">
+      We do <strong>not</strong> use your data for advertising, we do <strong>not</strong> sell it to third parties, and we do <strong>not</strong> share it with marketers.
+    </div>
+
+    <h2 id="sharing">4. Who We Share Data With</h2>
+    <p>We only share your data in these limited circumstances:</p>
+    <ul>
+      <li><strong>Between Customer and Provider:</strong> Name, service details, and messages are shared as necessary to complete a job</li>
+      <li><strong>Firebase (Google):</strong> We use Firebase for authentication, database, and hosting. Google's privacy policy applies to their infrastructure</li>
+      <li><strong>Payment processors:</strong> M-Pesa number is shared with payment processing services at the time of transaction only</li>
+      <li><strong>Legal requirements:</strong> We may disclose data if required by Kenyan law or a valid court order</li>
+    </ul>
+
+    <h2 id="storage">5. Data Storage & Security</h2>
+    <p>Your data is stored securely on Google Firebase servers. We implement the following protections:</p>
+    <ul>
+      <li>All data transmitted over HTTPS / TLS encryption</li>
+      <li>Firebase Security Rules restrict data access to authenticated users only</li>
+      <li>ID verification documents are stored separately with restricted access</li>
+      <li>Passwords are never stored — we use Firebase Authentication</li>
+    </ul>
+    <p>We retain your account data for as long as your account is active. Job records are retained for up to 3 years for dispute resolution purposes.</p>
+
+    <h2 id="cookies">6. Cookies</h2>
+    <p>We use minimal cookies, primarily for:</p>
+    <ul>
+      <li>Keeping you logged in (Firebase Auth session cookie)</li>
+      <li>Basic analytics to understand platform usage</li>
+    </ul>
+    <p>We do not use advertising or tracking cookies. You can clear cookies at any time through your browser settings, though this will log you out.</p>
+
+    <h2 id="rights">7. Your Rights</h2>
+    <p>You have the following rights regarding your personal data:</p>
+    <div class="rights-grid">
+      <div class="right-card">
+        <div class="right-card-icon">👁️</div>
+        <div class="right-card-title">Access</div>
+        <div class="right-card-desc">Request a copy of the data we hold about you</div>
+      </div>
+      <div class="right-card">
+        <div class="right-card-icon">✏️</div>
+        <div class="right-card-title">Correction</div>
+        <div class="right-card-desc">Ask us to correct inaccurate data</div>
+      </div>
+      <div class="right-card">
+        <div class="right-card-icon">🗑️</div>
+        <div class="right-card-title">Deletion</div>
+        <div class="right-card-desc">Request deletion of your account and data</div>
+      </div>
+      <div class="right-card">
+        <div class="right-card-icon">📦</div>
+        <div class="right-card-title">Portability</div>
+        <div class="right-card-desc">Receive your data in a portable format</div>
+      </div>
+      <div class="right-card">
+        <div class="right-card-icon">🚫</div>
+        <div class="right-card-title">Objection</div>
+        <div class="right-card-desc">Object to certain uses of your data</div>
+      </div>
+      <div class="right-card">
+        <div class="right-card-icon">⏸️</div>
+        <div class="right-card-title">Restriction</div>
+        <div class="right-card-desc">Request we limit processing of your data</div>
+      </div>
+    </div>
+    <p style="margin-top:1rem">To exercise any of these rights, contact us at the address below. We will respond within 30 days.</p>
+
+    <h2 id="children">8. Children's Privacy</h2>
+    <p>AlphajiriServices is not intended for users under 18 years of age. We do not knowingly collect personal information from children. If we become aware that a child has created an account, we will delete it immediately.</p>
+
+    <h2 id="changes">9. Changes to This Policy</h2>
+    <p>We may update this Privacy Policy from time to time. We will notify you of significant changes by email or through a notice on the platform. Your continued use after changes constitutes acceptance of the updated policy.</p>
+
+    <h2 id="contact">10. Contact & Data Requests</h2>
+    <p>For any privacy-related questions, data requests, or to exercise your rights:</p>
+    <div class="legal-contact-box">
+      <h3>🔒 Privacy Questions or Data Requests</h3>
+      <p>Contact our team directly. All data requests are handled within 30 days.</p>
+      <a href="help.html#contact">Contact Us About Privacy</a>
+    </div>
+
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div>
+      <h3>⚡ AlphajiriServices</h3>
+      <p>Connecting customers with trusted local service providers across Kenya.</p>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="blog.html">Blog</a></li>
+        <li><a href="find_a_job.html">Find a Job</a></li>
+        <li><a href="service-providers.html">Browse Providers</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Support</h4>
+      <ul>
+        <li><a href="help.html">Help Center</a></li>
+        <li><a href="help.html#faq">FAQs</a></li>
+        <li><a href="help.html#contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <ul>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="happiness-pledge.html">Our Pledge</a></li>
+        <li><a href="terms.html">Terms of Service</a></li>
+        <li><a href="privacy.html">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="footer-bottom">© 2026 AlphajiriServices · Built in Kenya 🇰🇪 · <a href="terms.html" style="color:#475569">Terms</a> · <a href="privacy.html" style="color:#475569">Privacy</a></p>
+</footer>
+
+</div>
+</body>
+</html>

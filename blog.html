@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog | AlphajiriServices</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+  <meta name="description" content="Tips, guides and local service insights from AlphajiriServices."/>
+  <style>
+    /* ── App Coming Soon Hero ── */
+    .app-hero {
+      background: #111111;
+      padding: 5rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .app-hero-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+    @media (max-width: 768px) {
+      .app-hero { padding: 3rem 1.25rem; }
+      .app-hero-inner { grid-template-columns: 1fr; text-align: center; gap: 2rem; }
+      .app-hero-phone { order: -1; height: 280px; }
+      .phone-device { bottom: 60px; width: 140px; height: 280px; }
+      .phone-hand { display: none; }
+      .phone-glow { width: 200px; height: 200px; }
+    }
+
+    .app-hero-text .coming-badge {
+      display: inline-block;
+      background: #d4f06a; color: #111;
+      font-size: 0.72rem; font-weight: 900;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      padding: 0.3rem 0.9rem; border-radius: 999px;
+      margin-bottom: 1.5rem;
+    }
+    .app-hero-text h1 {
+      font-size: clamp(2rem, 5vw, 3.8rem);
+      font-weight: 900; color: #ffffff;
+      line-height: 1.1; margin-bottom: 1.25rem;
+    }
+    .app-hero-text h1 span { color: #d4f06a; }
+    .app-hero-text p {
+      color: #9ca3af; font-size: 1rem;
+      line-height: 1.75; max-width: 480px;
+      margin-bottom: 2.5rem;
+    }
+    @media (max-width: 768px) { .app-hero-text p { margin: 0 auto 2rem; } }
+
+    .app-notify-form {
+      display: flex; gap: 0; max-width: 440px;
+      border-radius: 999px; overflow: hidden;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    @media (max-width: 768px) { .app-notify-form { margin: 0 auto; max-width: 100%; } }
+    .app-notify-form input {
+      flex: 1; padding: 0.85rem 1.4rem;
+      background: transparent; border: none;
+      color: #f9fafb; font-size: 0.9rem; outline: none;
+    }
+    .app-notify-form input::placeholder { color: #6b7280; }
+    .app-notify-form button {
+      background: #d4f06a; color: #111; border: none;
+      padding: 0.85rem 1.6rem; font-weight: 900;
+      font-size: 0.85rem; letter-spacing: 0.05em;
+      text-transform: uppercase; cursor: pointer;
+      border-radius: 999px; margin: 4px;
+      transition: background 0.2s, transform 0.2s;
+      white-space: nowrap;
+    }
+    .app-notify-form button:hover { background: #c8e85a; transform: scale(1.03); }
+
+    .app-store-badges { display: flex; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap; }
+    @media (max-width: 768px) { .app-store-badges { justify-content: center; } }
+    .store-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #d1d5db; padding: 0.5rem 1rem;
+      border-radius: 10px; font-size: 0.78rem; font-weight: 700;
+      text-decoration: none; transition: background 0.2s;
+    }
+    .store-badge:hover { background: rgba(255,255,255,0.12); }
+    .store-badge .store-icon { font-size: 1.1rem; }
+
+    /* Phone mockup */
+    .app-hero-phone {
+      display: flex; justify-content: center;
+      align-items: flex-end; position: relative;
+      height: 480px;
+    }
+    .phone-hand {
+      position: absolute; bottom: 0; right: 20%;
+      width: 220px; height: 420px; z-index: 1;
+    }
+    .phone-hand::before {
+      content: ""; position: absolute;
+      bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100px; height: 200px;
+      background: linear-gradient(160deg, #c8a882, #a07850);
+      border-radius: 40px 40px 0 0;
+      box-shadow: inset -8px 0 20px rgba(0,0,0,0.3);
+    }
+    .phone-hand::after {
+      content: ""; position: absolute;
+      bottom: 120px; left: 28%;
+      width: 28px; height: 70px;
+      background: linear-gradient(160deg, #c8a882, #b08860);
+      border-radius: 14px 14px 0 8px;
+      transform: rotate(-15deg);
+      box-shadow: inset -4px 0 10px rgba(0,0,0,0.2);
+    }
+    .phone-device {
+      position: absolute; bottom: 110px;
+      left: 50%; transform: translateX(-50%) rotate(-4deg);
+      width: 185px; height: 370px;
+      background: #1a1a1a; border-radius: 32px;
+      border: 3px solid #333;
+      box-shadow: 0 0 0 1px #444, 0 40px 80px rgba(0,0,0,0.8), inset 0 0 0 2px #222;
+      z-index: 2; overflow: hidden;
+    }
+    .phone-screen {
+      position: absolute; inset: 6px;
+      background: linear-gradient(160deg, #0f172a, #1e3a5f);
+      border-radius: 26px; overflow: hidden;
+      display: flex; flex-direction: column;
+      align-items: center; padding: 28px 14px 14px;
+    }
+    .phone-notch {
+      position: absolute; top: 8px; left: 50%;
+      transform: translateX(-50%);
+      width: 60px; height: 14px;
+      background: #1a1a1a; border-radius: 0 0 12px 12px; z-index: 3;
+    }
+    .phone-app-logo {
+      width: 44px; height: 44px; background: #2563eb;
+      border-radius: 12px; display: flex; align-items: center;
+      justify-content: center; font-size: 1.2rem;
+      margin-bottom: 8px; box-shadow: 0 4px 16px rgba(37,99,235,0.5);
+    }
+    .phone-app-name {
+      font-size: 0.6rem; font-weight: 900; color: #fff;
+      letter-spacing: 0.05em; margin-bottom: 14px; text-align: center;
+    }
+    .phone-ui-row { width: 100%; height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; margin-bottom: 6px; }
+    .phone-ui-row.short { width: 70%; }
+    .phone-ui-card {
+      width: 100%; background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;
+      padding: 8px 10px; margin-top: 8px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .phone-ui-avatar { width: 24px; height: 24px; border-radius: 6px; background: linear-gradient(135deg, #2563eb, #60a5fa); flex-shrink: 0; }
+    .phone-ui-lines { flex: 1; }
+    .phone-ui-line { height: 5px; background: rgba(255,255,255,0.1); border-radius: 3px; margin-bottom: 3px; }
+    .phone-ui-line.short { width: 60%; margin-bottom: 0; }
+    .phone-ui-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; flex-shrink: 0; }
+    .phone-glow {
+      position: absolute; width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(37,99,235,0.25) 0%, transparent 70%);
+      top: 50%; left: 50%; transform: translate(-50%, -50%);
+      border-radius: 50%; z-index: 0;
+    }
+
+    /* ── Blog section ── */
+    .blog-section { padding: 5rem 1.5rem; background: var(--bg-secondary); }
+    .blog-section-inner { max-width: 1100px; margin: 0 auto; }
+    .blog-section-header {
+      display: flex; justify-content: space-between;
+      align-items: flex-end; margin-bottom: 2.5rem;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .blog-section-header h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 900; color: var(--text); }
+    .blog-section-header h2 span { color: var(--primary); }
+    .blog-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .blog-tab {
+      padding: 0.4rem 1rem; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--bg);
+      color: var(--text-muted); font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .blog-tab.active, .blog-tab:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .blog-featured {
+      display: grid; grid-template-columns: 1.4fr 1fr;
+      gap: 0; border-radius: 20px; overflow: hidden;
+      background: var(--bg); border: 1px solid var(--border);
+      margin-bottom: 2rem; box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+      transition: transform 0.25s, box-shadow 0.25s; text-decoration: none;
+    }
+    .blog-featured:hover { transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,0.12); }
+    @media (max-width: 768px) { .blog-featured { grid-template-columns: 1fr; } }
+    .blog-featured-img { position: relative; overflow: hidden; min-height: 280px; }
+    .blog-featured-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+    .blog-featured:hover .blog-featured-img img { transform: scale(1.04); }
+    .blog-featured-badge {
+      position: absolute; top: 1rem; left: 1rem;
+      background: var(--primary); color: #fff;
+      font-size: 0.68rem; font-weight: 800;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 0.25rem 0.7rem; border-radius: 999px;
+    }
+    .blog-featured-body { padding: 2.5rem 2rem; display: flex; flex-direction: column; justify-content: center; }
+    .blog-featured-cat { font-size: 0.72rem; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.75rem; }
+    .blog-featured-body h2 { font-size: 1.4rem; font-weight: 900; color: var(--text); line-height: 1.3; margin-bottom: 0.75rem; }
+    .blog-featured-body p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.65; margin-bottom: 1.5rem; }
+    .blog-featured-meta { display: flex; align-items: center; gap: 0.75rem; font-size: 0.78rem; color: var(--text-muted); }
+    .blog-meta-dot { width: 3px; height: 3px; background: var(--text-muted); border-radius: 50%; }
+    .blog-read-link { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--primary); font-weight: 700; font-size: 0.88rem; text-decoration: none; margin-top: 1.25rem; transition: gap 0.2s; }
+    .blog-read-link:hover { gap: 0.6rem; }
+
+    .blog-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+    .blog-card-new { background: var(--bg); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; text-decoration: none; display: block; transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s; }
+    .blog-card-new:hover { transform: translateY(-5px); box-shadow: 0 20px 50px rgba(0,0,0,0.1); border-color: var(--primary); }
+    .blog-card-img { position: relative; overflow: hidden; height: 190px; }
+    .blog-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+    .blog-card-new:hover .blog-card-img img { transform: scale(1.05); }
+    .blog-card-cat { position: absolute; bottom: 0.75rem; left: 0.75rem; background: rgba(15,23,42,0.8); backdrop-filter: blur(8px); color: #93c5fd; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.2rem 0.6rem; border-radius: 999px; }
+    .blog-card-body { padding: 1.4rem 1.4rem 1.2rem; }
+    .blog-card-body h3 { font-size: 1rem; font-weight: 800; color: var(--text); line-height: 1.4; margin-bottom: 0.5rem; }
+    .blog-card-body p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem; }
+    .blog-card-footer { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--text-muted); padding: 0.9rem 1.4rem; border-top: 1px solid var(--border); }
+    .blog-card-footer span { font-weight: 600; }
+    .blog-card-footer a { color: var(--primary); font-weight: 700; text-decoration: none; font-size: 0.82rem; }
+    .blog-card-footer a:hover { text-decoration: underline; }
+
+    .blog-newsletter { background: linear-gradient(135deg, #0f172a, #1e3a5f); border-radius: 20px; padding: 3rem 2.5rem; margin-top: 3rem; display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
+    .blog-nl-text h3 { font-size: 1.3rem; font-weight: 900; color: #fff; margin-bottom: 0.4rem; }
+    .blog-nl-text p { color: #94a3b8; font-size: 0.9rem; }
+    .blog-nl-form { display: flex; gap: 0; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; min-width: 320px; }
+    @media (max-width: 560px) { .blog-nl-form { min-width: 0; width: 100%; } }
+    .blog-nl-form input { flex: 1; padding: 0.8rem 1.25rem; background: transparent; border: none; color: #f9fafb; font-size: 0.9rem; outline: none; }
+    .blog-nl-form input::placeholder { color: #64748b; }
+    .blog-nl-form button { background: #2563eb; color: #fff; border: none; padding: 0.8rem 1.4rem; font-weight: 800; font-size: 0.85rem; cursor: pointer; border-radius: 999px; margin: 3px; transition: background 0.2s; }
+    .blog-nl-form button:hover { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+    <header class="site-header" id="site-header"></header>
+  <script src="navbar.js" type="module"></script>
+  <div class="page-wrapper">
+  <main>
+
+    <!-- ══ APP COMING SOON HERO ══ -->
+    <section class="app-hero">
+      <div class="app-hero-inner">
+
+        <!-- LEFT: text -->
+        <div class="app-hero-text">
+          <span class="coming-badge">📱 Coming Soon</span>
+          <h1>AlphajiriServices<br><span>App</span> — in your pocket</h1>
+          <p>Book trusted local professionals, track your jobs, chat with providers, and pay securely — all from your phone. The AlphajiriServices app is launching soon.</p>
+          <div class="app-notify-form">
+            <input type="email" placeholder="Enter your email address…"/>
+            <button type="button">Stay Updated</button>
+          </div>
+          <div class="app-store-badges">
+            <a href="#" class="store-badge"><span class="store-icon">🍎</span> App Store</a>
+            <a href="#" class="store-badge"><span class="store-icon">▶</span> Google Play</a>
+          </div>
+        </div>
+
+        <!-- RIGHT: CSS phone mockup -->
+        <div class="app-hero-phone">
+          <div class="phone-glow"></div>
+          <div class="phone-device">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="phone-app-logo">
+                <svg width="26" height="26" viewBox="0 0 38 38" fill="none">
+                  <rect width="38" height="38" rx="9" fill="#2563eb"/>
+                  <path d="M8 22 C8 22 10 18 13 18 L17 18 L20 15" stroke="white" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+                  <path d="M30 22 C30 22 28 18 25 18 L21 18 L18 15" stroke="white" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+                  <path d="M14 22 L19 17 L21 19 L26 22" stroke="white" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+                </svg>
+              </div>
+              <div class="phone-app-name">AlphajiriServices</div>
+              <div class="phone-ui-row"></div>
+              <div class="phone-ui-row short"></div>
+              <div class="phone-ui-card">
+                <div class="phone-ui-avatar"></div>
+                <div class="phone-ui-lines"><div class="phone-ui-line"></div><div class="phone-ui-line short"></div></div>
+                <div class="phone-ui-dot"></div>
+              </div>
+              <div class="phone-ui-card">
+                <div class="phone-ui-avatar" style="background:linear-gradient(135deg,#10b981,#34d399)"></div>
+                <div class="phone-ui-lines"><div class="phone-ui-line"></div><div class="phone-ui-line short"></div></div>
+                <div class="phone-ui-dot" style="background:#f59e0b"></div>
+              </div>
+              <div class="phone-ui-card">
+                <div class="phone-ui-avatar" style="background:linear-gradient(135deg,#8b5cf6,#a78bfa)"></div>
+                <div class="phone-ui-lines"><div class="phone-ui-line"></div><div class="phone-ui-line short"></div></div>
+                <div class="phone-ui-dot"></div>
+              </div>
+            </div>
+          </div>
+          <div class="phone-hand"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══ BLOG SECTION ══ -->
+    <section class="blog-section">
+      <div class="blog-section-inner">
+
+        <div class="blog-section-header">
+          <h2>Tips, Guides &amp; <span>Insights</span></h2>
+          <div class="blog-tabs">
+            <button class="blog-tab active">All</button>
+            <button class="blog-tab">Hiring Tips</button>
+            <button class="blog-tab">For Providers</button>
+            <button class="blog-tab">How-To</button>
+          </div>
+        </div>
+
+        <!-- Featured post — Blog1.webp (capital B, lowercase rest) -->
+        <a href="#" class="blog-featured">
+          <div class="blog-featured-img">
+            <img src="images/Blog1.webp" alt="Trusted Electrician"/>
+            <span class="blog-featured-badge">⭐ Featured</span>
+          </div>
+          <div class="blog-featured-body">
+            <div class="blog-featured-cat">🔌 Hiring Tips</div>
+            <h2>How to Choose a Trusted Electrician in Nairobi</h2>
+            <p>Before you let anyone near your wiring, there are 7 things you must check. We break down what to look for, what questions to ask, and red flags to avoid.</p>
+            <div class="blog-featured-meta">
+              <span>AlphajiriServices</span>
+              <span class="blog-meta-dot"></span>
+              <span>5 min read</span>
+              <span class="blog-meta-dot"></span>
+              <span>Feb 2026</span>
+            </div>
+            <span class="blog-read-link">Read Article →</span>
+          </div>
+        </a>
+
+        <!-- Cards grid — blog2.webp (all lowercase) -->
+        <div class="blog-cards-grid">
+
+          <a href="#" class="blog-card-new">
+            <div class="blog-card-img">
+              <img src="images/blog2.webp" alt="Plumber tips"/>
+              <span class="blog-card-cat">🔧 Hiring Tips</span>
+            </div>
+            <div class="blog-card-body">
+              <h3>5 Things to Ask Before Hiring a Plumber</h3>
+              <p>Save time, money, and headaches by asking these key questions before the work begins.</p>
+            </div>
+            <div class="blog-card-footer">
+              <span>4 min read · Feb 2026</span>
+              <a href="#">Read →</a>
+            </div>
+          </a>
+
+          <a href="#" class="blog-card-new">
+            <div class="blog-card-img">
+              <img src="images/gardening.webp" alt="Gardening"/>
+              <span class="blog-card-cat">🌿 How-To</span>
+            </div>
+            <div class="blog-card-body">
+              <h3>How to Prepare Your Garden Before Hiring a Landscaper</h3>
+              <p>A little prep work before your landscaper arrives can save you a lot of money on the quote.</p>
+            </div>
+            <div class="blog-card-footer">
+              <span>3 min read · Jan 2026</span>
+              <a href="#">Read →</a>
+            </div>
+          </a>
+
+          <a href="#" class="blog-card-new">
+            <div class="blog-card-img">
+              <img src="images/photographer.webp" alt="Photography"/>
+              <span class="blog-card-cat">📷 Hiring Tips</span>
+            </div>
+            <div class="blog-card-body">
+              <h3>What to Look for When Booking an Event Photographer</h3>
+              <p>Your event only happens once. Here's how to make sure the memories are captured right.</p>
+            </div>
+            <div class="blog-card-footer">
+              <span>5 min read · Jan 2026</span>
+              <a href="#">Read →</a>
+            </div>
+          </a>
+
+          <a href="#" class="blog-card-new">
+            <div class="blog-card-img">
+              <img src="images/Mechanic.webp" alt="Mechanic"/>
+              <span class="blog-card-cat">🔩 How-To</span>
+            </div>
+            <div class="blog-card-body">
+              <h3>Car Trouble? How to Find a Reliable Mechanic Near You</h3>
+              <p>Don't get overcharged. Use these tips to find and vet a trusted mechanic in your area.</p>
+            </div>
+            <div class="blog-card-footer">
+              <span>4 min read · Dec 2025</span>
+              <a href="#">Read →</a>
+            </div>
+          </a>
+
+          <a href="#" class="blog-card-new">
+            <div class="blog-card-img">
+              <img src="images/carpenter.webp" alt="Carpenter"/>
+              <span class="blog-card-cat">🪵 For Providers</span>
+            </div>
+            <div class="blog-card-body">
+              <h3>How to Build a 5-Star Profile on AlphajiriServices</h3>
+              <p>Providers with complete profiles get 3x more enquiries. Here's exactly what to include.</p>
+            </div>
+            <div class="blog-card-footer">
+              <span>6 min read · Dec 2025</span>
+              <a href="#">Read →</a>
+            </div>
+          </a>
+
+          <a href="#" class="blog-card-new">
+            <div class="blog-card-img">
+              <img src="images/plumbing.webp" alt="Plumbing"/>
+              <span class="blog-card-cat">💡 For Providers</span>
+            </div>
+            <div class="blog-card-body">
+              <h3>Top 6 Ways to Get More Jobs as a Local Service Provider</h3>
+              <p>Practical strategies used by our top-rated providers to consistently fill their schedule.</p>
+            </div>
+            <div class="blog-card-footer">
+              <span>5 min read · Nov 2025</span>
+              <a href="#">Read →</a>
+            </div>
+          </a>
+
+        </div>
+
+        <!-- Newsletter strip -->
+        <div class="blog-newsletter">
+          <div class="blog-nl-text">
+            <h3>📬 Get new articles in your inbox</h3>
+            <p>Hiring tips and provider guides, delivered monthly. No spam.</p>
+          </div>
+          <div class="blog-nl-form">
+            <input type="email" placeholder="Your email address…"/>
+            <button type="button">Subscribe</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="footer-grid">
+    <div>
+      <h3>⚡ AlphajiriServices</h3>
+      <p>Connecting customers with trusted local service providers across Kenya.</p>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="blog.html">Blog</a></li>
+        <li><a href="find_a_job.html">Find a Job</a></li>
+        <li><a href="service-providers.html">Browse Providers</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Support</h4>
+      <ul>
+        <li><a href="help.html">Help Center</a></li>
+        <li><a href="help.html#faq">FAQs</a></li>
+        <li><a href="help.html#contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <ul>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="happiness-pledge.html">Our Pledge</a></li>
+        <li><a href="terms.html">Terms of Service</a></li>
+        <li><a href="privacy.html">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="footer-bottom">© 2026 AlphajiriServices · Built in Kenya 🇰🇪 · <a href="terms.html" style="color:#475569">Terms</a> · <a href="privacy.html" style="color:#475569">Privacy</a></p>
+</footer>
+
+  </div>
+  <a href="help.html" class="float-help">💬 Help</a>
+
+  <script>
+    document.querySelectorAll('.blog-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.blog-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Jobs | AlphajiriServices</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .cdash-wrapper{min-height:100vh;background:var(--bg-secondary);display:grid;grid-template-columns:240px 1fr;grid-template-rows:auto 1fr}
+    @media(max-width:768px){.cdash-wrapper{grid-template-columns:1fr}.cdash-sidebar{display:none}.cdash-main{padding-bottom:5rem}}
+    .cdash-topbar{grid-column:1/-1;background:var(--bg);border-bottom:1px solid var(--border);padding:0.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+    .cdash-logo{font-size:0.95rem;font-weight:900;color:var(--primary);text-decoration:none}
+    .cdash-user{display:flex;align-items:center;gap:0.6rem;font-size:0.85rem;font-weight:700;color:var(--text)}
+    .cdash-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#60a5fa);display:flex;align-items:center;justify-content:center;color:#fff;font-size:0.85rem;font-weight:900;overflow:hidden}
+    .cdash-avatar img{width:100%;height:100%;object-fit:cover}
+    .cdash-logout{padding:0.4rem 0.9rem;border-radius:8px;border:1px solid var(--border);background:none;color:var(--text-muted);font-size:0.8rem;font-weight:700;cursor:pointer}
+    .cdash-logout:hover{background:rgba(239,68,68,0.08);color:#ef4444;border-color:#ef4444}
+    .cdash-sidebar{background:var(--bg);border-right:1px solid var(--border);padding:1.5rem 0}
+    .cdash-nav{list-style:none}
+    .cdash-nav li a{display:flex;align-items:center;gap:0.75rem;padding:0.75rem 1.5rem;color:var(--text-muted);font-size:0.9rem;font-weight:600;text-decoration:none;border-left:3px solid transparent;transition:all 0.15s}
+    .cdash-nav li a:hover{background:var(--bg-secondary);color:var(--text)}
+    .cdash-nav li.active a{color:var(--primary);background:rgba(37,99,235,0.06);border-left-color:var(--primary)}
+    .cdash-main{padding:2rem 1.5rem;overflow-y:auto}
+    .cdash-section{display:none}
+    .cdash-section.active{display:block}
+    .cdash-section-title{font-size:1.3rem;font-weight:900;color:var(--text);margin-bottom:1.5rem}
+
+    /* Stats */
+    .cdash-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin-bottom:2rem}
+    .cdash-stat{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:1.25rem}
+    .cdash-stat .s-icon{font-size:1.4rem;margin-bottom:0.5rem}
+    .cdash-stat .s-num{font-size:1.6rem;font-weight:900;color:var(--text)}
+    .cdash-stat .s-lbl{font-size:0.75rem;color:var(--text-muted);font-weight:600;margin-top:0.2rem}
+
+    /* Job cards */
+    .job-cards{display:flex;flex-direction:column;gap:1rem}
+    .job-card{background:var(--bg);border:1px solid var(--border);border-radius:18px;overflow:hidden;transition:border-color 0.2s,box-shadow 0.2s}
+    .job-card:hover{border-color:var(--primary);box-shadow:0 8px 30px rgba(0,0,0,0.08)}
+    .job-card.pending{border-left:4px solid #f59e0b}
+    .job-card.accepted{border-left:4px solid #3b82f6}
+    .job-card.price_set{border-left:4px solid #8b5cf6}
+    .job-card.negotiating{border-left:4px solid #f59e0b}
+    .job-card.agreed{border-left:4px solid #10b981}
+    .job-card.payment_held{border-left:4px solid #06b6d4}
+    .job-card.en_route{border-left:4px solid #8b5cf6}
+    .job-card.arrived{border-left:4px solid #f59e0b}
+    .job-card.in_progress{border-left:4px solid #3b82f6}
+    .job-card.done{border-left:4px solid #10b981}
+    .job-card.released{border-left:4px solid #10b981;opacity:0.8}
+    .job-card.declined,.job-card.dropped{border-left:4px solid #ef4444;opacity:0.6}
+
+    .job-card-header{padding:1.25rem 1.5rem 0.75rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+    .job-card-title{font-size:1rem;font-weight:800;color:var(--text);margin-bottom:0.2rem}
+    .job-card-provider{font-size:0.82rem;color:var(--text-muted)}
+    .job-status-badge{font-size:0.68rem;font-weight:800;padding:0.25rem 0.75rem;border-radius:999px;text-transform:uppercase;letter-spacing:0.06em;white-space:nowrap}
+    .badge-pending,.badge-negotiating{background:rgba(245,158,11,0.15);color:#f59e0b}
+    .badge-accepted{background:rgba(59,130,246,0.15);color:#3b82f6}
+    .badge-price_set{background:rgba(139,92,246,0.15);color:#8b5cf6}
+    .badge-agreed{background:rgba(16,185,129,0.15);color:#10b981}
+    .badge-payment_held{background:rgba(6,182,212,0.15);color:#06b6d4}
+    .badge-en_route{background:rgba(139,92,246,0.15);color:#8b5cf6}
+    .badge-arrived{background:rgba(245,158,11,0.15);color:#f59e0b}
+    .badge-in_progress{background:rgba(59,130,246,0.15);color:#3b82f6}
+    .badge-done{background:rgba(16,185,129,0.15);color:#10b981}
+    .badge-released{background:rgba(16,185,129,0.15);color:#10b981}
+    .badge-declined,.badge-dropped{background:rgba(239,68,68,0.15);color:#ef4444}
+
+    .job-card-body{padding:0 1.5rem 0.75rem;display:grid;grid-template-columns:1fr 1fr;gap:0.4rem 1.5rem}
+    @media(max-width:480px){.job-card-body{grid-template-columns:1fr}}
+    .job-detail{font-size:0.83rem;color:var(--text-muted)}
+    .job-detail strong{color:var(--text)}
+
+    /* Negotiation panel */
+    .neg-panel{margin:0 1.5rem 1.25rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:14px;padding:1.25rem}
+    .neg-panel-title{font-size:0.85rem;font-weight:800;color:var(--text);margin-bottom:1rem}
+    .neg-price-amount{font-size:1.6rem;font-weight:900;color:var(--primary)}
+    .neg-history{font-size:0.8rem;margin-bottom:1rem}
+    .neg-history-item{margin-bottom:0.3rem;line-height:1.6}
+    .neg-history-item.customer{color:#3b82f6}
+    .neg-history-item.provider{color:#8b5cf6}
+    .neg-actions{display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center}
+    .neg-input{padding:0.6rem 0.9rem;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:0.9rem;font-weight:700;width:140px}
+    .neg-input:focus{outline:none;border-color:var(--primary)}
+    .btn-agree{padding:0.6rem 1.2rem;border-radius:8px;border:none;background:#10b981;color:#fff;font-weight:800;font-size:0.85rem;cursor:pointer}
+    .btn-counter{padding:0.6rem 1.2rem;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:800;font-size:0.85rem;cursor:pointer}
+    .btn-drop{padding:0.6rem 1.1rem;border-radius:8px;border:1px solid rgba(239,68,68,0.3);background:rgba(239,68,68,0.08);color:#ef4444;font-weight:700;font-size:0.82rem;cursor:pointer}
+
+    /* Action banners */
+    .action-banner{margin:0 1.5rem 1.25rem;border-radius:14px;padding:1.1rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+    .action-banner.green{background:linear-gradient(135deg,rgba(16,185,129,0.1),rgba(37,99,235,0.08));border:1px solid rgba(16,185,129,0.3)}
+    .action-banner.blue{background:rgba(37,99,235,0.06);border:1px solid rgba(37,99,235,0.2)}
+    .action-banner.cyan{background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.25)}
+    .action-banner-text{font-size:0.88rem;font-weight:700;color:var(--text)}
+    .action-banner-text span{color:#10b981}
+    .action-banner-text .cyan{color:#06b6d4}
+    .btn-action{padding:0.6rem 1.4rem;border-radius:8px;border:none;color:#fff;font-weight:800;font-size:0.85rem;cursor:pointer;text-decoration:none;display:inline-block;transition:transform 0.15s}
+    .btn-action:hover{transform:translateY(-1px)}
+    .btn-action.green{background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 4px 14px rgba(16,185,129,0.3)}
+    .btn-action.blue{background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 4px 14px rgba(37,99,235,0.3)}
+
+    /* Job tracking */
+    .tracking-panel{margin:0 1.5rem 1.25rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:14px;padding:1.25rem}
+    .tracking-title{font-size:0.85rem;font-weight:800;color:var(--text);margin-bottom:1.1rem}
+    .tracking-steps{display:flex;align-items:flex-start;gap:0;position:relative}
+    .tracking-step{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
+    .tracking-step::before{content:"";position:absolute;top:14px;left:50%;width:100%;height:2px;background:var(--border);z-index:0}
+    .tracking-step:last-child::before{display:none}
+    .tracking-step.done::before{background:#10b981}
+    .tracking-step.active::before{background:linear-gradient(90deg,#10b981,var(--border))}
+    .step-circle{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:900;z-index:1;position:relative;transition:all 0.3s}
+    .tracking-step.done .step-circle{background:#10b981;border-color:#10b981;color:#fff}
+    .tracking-step.active .step-circle{background:#2563eb;border-color:#2563eb;color:#fff;box-shadow:0 0 0 4px rgba(37,99,235,0.2)}
+    .step-label{font-size:0.68rem;font-weight:700;color:var(--text-muted);margin-top:0.5rem;line-height:1.3}
+    .tracking-step.done .step-label,.tracking-step.active .step-label{color:var(--text)}
+
+    /* Mark done panel */
+    .mark-done-panel{margin:0 1.5rem 1.25rem;background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(37,99,235,0.06));border:2px solid rgba(16,185,129,0.3);border-radius:14px;padding:1.25rem}
+    .mark-done-title{font-size:0.95rem;font-weight:900;color:var(--text);margin-bottom:0.4rem}
+    .mark-done-sub{font-size:0.82rem;color:var(--text-muted);margin-bottom:1rem;line-height:1.5}
+    .btn-mark-done{padding:0.75rem 1.8rem;border-radius:10px;border:none;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:900;font-size:0.95rem;cursor:pointer;box-shadow:0 6px 20px rgba(16,185,129,0.3);transition:transform 0.2s}
+    .btn-mark-done:hover{transform:translateY(-2px)}
+
+    /* Review panel */
+    .review-panel{margin:0 1.5rem 1.25rem;background:var(--bg-secondary);border:1px solid var(--border);border-radius:14px;padding:1.25rem}
+    .review-title{font-size:0.9rem;font-weight:800;color:var(--text);margin-bottom:1rem}
+    .star-row{display:flex;gap:0.4rem;margin-bottom:1rem}
+    .star-btn{font-size:1.8rem;cursor:pointer;transition:transform 0.15s;background:none;border:none;line-height:1;filter:grayscale(1);opacity:0.4}
+    .star-btn.active{filter:none;opacity:1;transform:scale(1.15)}
+    .review-input{width:100%;padding:0.75rem 1rem;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:0.88rem;resize:vertical;min-height:80px;margin-bottom:1rem;transition:border-color 0.2s}
+    .review-input:focus{outline:none;border-color:var(--primary)}
+    .btn-submit-review{padding:0.7rem 1.6rem;border-radius:10px;border:none;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-weight:800;font-size:0.88rem;cursor:pointer;box-shadow:0 4px 16px rgba(37,99,235,0.3);transition:transform 0.2s}
+    .btn-submit-review:hover{transform:translateY(-1px)}
+    .btn-submit-review:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+
+    /* Auto-release countdown */
+    .auto-release-notice{margin:0 1.5rem 1.25rem;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:10px;padding:0.85rem 1rem;font-size:0.82rem;color:#92400e;line-height:1.5}
+
+    /* Empty / toast */
+    .cdash-empty{text-align:center;padding:4rem 1.5rem;color:var(--text-muted)}
+    .cdash-empty-icon{font-size:3rem;margin-bottom:1rem}
+    .cdash-empty h3{font-size:1.1rem;color:var(--text);margin-bottom:0.4rem}
+    .cdash-empty p{font-size:0.9rem;max-width:380px;margin:0 auto;line-height:1.6}
+    .cdash-empty a{display:inline-block;margin-top:1.25rem;padding:0.7rem 1.5rem;border-radius:10px;background:var(--primary);color:#fff;font-weight:800;text-decoration:none;font-size:0.88rem}
+
+    /* Chat button */
+    .btn-chat{padding:0.5rem 1.1rem;border-radius:8px;font-size:0.82rem;font-weight:700;cursor:pointer;border:1px solid rgba(37,99,235,0.25);background:rgba(37,99,235,0.08);color:#2563eb;text-decoration:none;display:inline-flex;align-items:center;gap:0.35rem}
+    .btn-chat:hover{background:rgba(37,99,235,0.15)}
+    .cdash-toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#0f172a;color:#fff;padding:0.85rem 1.4rem;border-radius:12px;font-size:0.88rem;font-weight:600;box-shadow:0 8px 32px rgba(0,0,0,0.3);transform:translateY(80px);opacity:0;transition:transform 0.3s,opacity 0.3s;z-index:9999}
+    .cdash-toast.show{transform:translateY(0);opacity:1}
+    .cdash-bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--border);z-index:100}
+    @media(max-width:768px){.cdash-bottom-nav{display:flex}}
+    .cdash-bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.2rem;padding:0.65rem 0.5rem;color:var(--text-muted);font-size:0.65rem;font-weight:700;text-decoration:none;text-transform:uppercase;letter-spacing:0.04em}
+    .cdash-bottom-nav a.active{color:var(--primary)}
+    .bnav-icon{font-size:1.3rem;line-height:1}
+
+    /* Released badge */
+    .payment-released-badge{display:inline-flex;align-items:center;gap:0.4rem;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:#10b981;font-size:0.78rem;font-weight:800;padding:0.3rem 0.8rem;border-radius:999px;margin:0 1.5rem 1.25rem}
+  </style>
+</head>
+<body>
+<div class="page-wrapper">
+
+<script type="module">
+import { app } from "./firebase-init.js";
+import { getAuth, onAuthStateChanged, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, collection, addDoc,
+  query, where, onSnapshot, updateDoc, arrayUnion,
+  serverTimestamp, getDocs, increment
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const auth = getAuth(app);
+const db   = getFirestore(app);
+let currentUser = null;
+let selectedStars = 0;
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { window.location.href = "login.html"; return; }
+  currentUser = user;
+  const snap = await getDoc(doc(db,"users",user.uid));
+  const u = snap.exists() ? snap.data() : {};
+  const av = document.getElementById("cdashAvatar");
+  av.textContent = (u.firstname||user.email||"?").charAt(0).toUpperCase();
+  if (u.photoURL) av.innerHTML = `<img src="${u.photoURL}" alt="av">`;
+  document.getElementById("cdashUserName").textContent = u.firstname||"Customer";
+
+  const q = query(collection(db,"requests"), where("customerUid","==",user.uid));
+  onSnapshot(q, snap => {
+    const reqs = [];
+    snap.forEach(d => reqs.push({id:d.id,...d.data()}));
+    reqs.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+    renderJobs(reqs);
+    updateStats(reqs);
+  });
+
+  // Run auto-release check every time customer loads their dashboard
+  checkAutoRelease(user.uid);
+
+  document.getElementById("cdashLogoutBtn").addEventListener("click", async () => {
+    await signOut(auth); window.location.href = "home.html";
+  });
+
+  document.querySelectorAll(".cdash-nav-link").forEach(link => {
+    link.addEventListener("click", e => {
+      e.preventDefault();
+      const target = link.dataset.section;
+      document.querySelectorAll(".cdash-section").forEach(s=>s.classList.remove("active"));
+      document.querySelectorAll(".cdash-nav-link").forEach(l=>{l.classList.remove("active");l.closest("li")?.classList.remove("active")});
+      document.getElementById("section-"+target).classList.add("active");
+      document.querySelectorAll(`[data-section="${target}"]`).forEach(el=>{el.classList.add("active");el.closest("li")?.classList.add("active")});
+    });
+  });
+});
+
+const STATUS_LABELS = {
+  pending:"Awaiting Provider", accepted:"Provider Accepted",
+  price_set:"Price Offered", negotiating:"Negotiating",
+  agreed:"Price Agreed ✓", payment_held:"Payment Held 🔒",
+  en_route:"Provider En Route 🚗", arrived:"Provider Arrived 📍",
+  in_progress:"Work In Progress 🔧", done:"Awaiting Review ⭐",
+  released:"Complete ✅", declined:"Declined", dropped:"Dropped"
+};
+
+const TRACKING_STEPS = ["payment_held","en_route","arrived","in_progress","done","released"];
+
+function trackingIndex(status) { return TRACKING_STEPS.indexOf(status); }
+
+function renderJobs(requests) {
+  const list = document.getElementById("jobsList");
+  if (!requests.length) {
+    list.innerHTML = `<div class="cdash-empty"><div class="cdash-empty-icon">🔍</div><h3>No job requests yet</h3><p>Browse providers and send your first request.</p><a href="service-providers.html">Browse Providers</a></div>`;
+    return;
+  }
+
+  list.innerHTML = requests.map(r => {
+    const s = r.status||"pending";
+    const history = r.priceHistory||[];
+
+
+    // Chat button — show once provider has accepted or beyond
+    const showChat = ["accepted","price_set","negotiating","agreed","contract_sent","customer_signed","provider_signed","fully_signed","payment_held","en_route","arrived","in_progress","done","released"].includes(s);
+    const chatBtn = showChat ? `<div style="padding:0 1.5rem 0.75rem"><a href="chat.html?requestId=${r.id}" class="btn-chat">💬 Chat with Provider</a></div>` : "";
+
+    // Price history
+    let histHTML = history.length ? `<div class="neg-history">` +
+      history.map(h=>`<div class="neg-history-item ${h.by}">${h.by==="provider"?"🔧 Provider":"👤 You"} offered <strong>KSh ${Number(h.price).toLocaleString()}</strong>${h.note?` · ${h.note}`:""}</div>`).join("") +
+      `</div>` : "";
+
+    // Negotiation panel
+    let negPanel = "";
+    if (["price_set","negotiating"].includes(s) && r.providerPrice) {
+      negPanel = `
+        <div class="neg-panel">
+          <div class="neg-panel-title">💰 Price Negotiation</div>
+          <div style="margin-bottom:0.75rem"><div style="font-size:0.75rem;color:var(--text-muted);font-weight:600">Current offer from provider</div>
+          <div class="neg-price-amount">KSh ${Number(r.providerPrice).toLocaleString()}</div></div>
+          ${histHTML}
+          <div class="neg-actions">
+            <button class="btn-agree" onclick="agreePrice('${r.id}','${r.providerPrice}')">✅ Accept</button>
+            <input class="neg-input" id="counter-${r.id}" type="number" placeholder="Your offer…">
+            <button class="btn-counter" onclick="counterOffer('${r.id}')">💬 Counter</button>
+            <button class="btn-drop" onclick="dropProvider('${r.id}')">✗ Drop</button>
+          </div>
+        </div>`;
+    }
+
+    // Contract banner
+    let contractBanner = "";
+    if (s==="agreed") {
+      contractBanner = `
+        <div class="action-banner green">
+          <div class="action-banner-text">🎉 Price agreed — <span>KSh ${Number(r.agreedPrice).toLocaleString()}</span>. Sign the contract to proceed.</div>
+          <a href="contract.html?requestId=${r.id}" class="btn-action green">📄 Sign Contract</a>
+        </div>`;
+    }
+
+    // Payment banner — after contract fully signed
+    let payBanner = "";
+    if (s==="contract_sent" || (s==="fully_signed")) {
+      payBanner = `
+        <div class="action-banner blue">
+          <div class="action-banner-text">✅ Contract signed! Proceed to secure payment.</div>
+          <a href="payment.html?requestId=${r.id}" class="btn-action blue">💳 Pay KSh ${Number(r.agreedPrice).toLocaleString()}</a>
+        </div>`;
+    }
+
+    // Tracking panel
+    let trackingPanel = "";
+    if (TRACKING_STEPS.includes(s)) {
+      const idx = trackingIndex(s);
+      const stepDefs = [
+        {icon:"💳",label:"Paid"},
+        {icon:"🚗",label:"En Route"},
+        {icon:"📍",label:"Arrived"},
+        {icon:"🔧",label:"In Progress"},
+        {icon:"✅",label:"Done"},
+        {icon:"🎉",label:"Released"}
+      ];
+      const stepsHTML = stepDefs.map((st,i) => {
+        const cls = i < idx ? "done" : i === idx ? "active" : "";
+        return `<div class="tracking-step ${cls}">
+          <div class="step-circle">${i < idx ? "✓" : st.icon}</div>
+          <div class="step-label">${st.label}</div>
+        </div>`;
+      }).join("");
+      trackingPanel = `
+        <div class="tracking-panel">
+          <div class="tracking-title">📍 Job Tracking</div>
+          <div class="tracking-steps">${stepsHTML}</div>
+        </div>`;
+    }
+
+    // Mark Done panel — shown when provider marks in_progress
+    let markDonePanel = "";
+    if (s==="in_progress") {
+      // Calculate auto-release time
+      const paidAt = r.paidAt?.seconds ? new Date(r.paidAt.seconds*1000) : new Date();
+      const autoRelease = new Date(paidAt.getTime() + 48*60*60*1000);
+      const now = new Date();
+      const hoursLeft = Math.max(0, Math.round((autoRelease - now) / 3600000));
+
+      markDonePanel = `
+        <div class="mark-done-panel">
+          <div class="mark-done-title">Is the job complete?</div>
+          <div class="mark-done-sub">Once you mark the job as done, you'll be asked to leave a review. Payment will be released to the provider after your review.</div>
+          <button class="btn-mark-done" onclick="markDone('${r.id}')">✅ Mark Job as Done</button>
+        </div>
+        <div class="auto-release-notice">
+          ⏰ If you don't respond within <strong>${hoursLeft} hours</strong>, payment will be automatically released to the provider.
+        </div>`;
+    }
+
+    // Review panel — shown when provider marks in_progress and customer marks done
+    let reviewPanel = "";
+    if (s==="done" && !r.reviewed) {
+      reviewPanel = `
+        <div class="review-panel">
+          <div class="review-title">⭐ Rate your experience with ${r.providerName}</div>
+          <div class="star-row" id="stars-${r.id}">
+            ${[1,2,3,4,5].map(n=>`<button class="star-btn" data-star="${n}" onclick="selectStar('${r.id}',${n})">⭐</button>`).join("")}
+          </div>
+          <textarea class="review-input" id="review-text-${r.id}" placeholder="How was the service? (optional)"></textarea>
+          <button class="btn-submit-review" id="review-btn-${r.id}" onclick="submitReview('${r.id}','${r.providerUid}')" disabled>Submit Review & Release Payment</button>
+        </div>`;
+    }
+
+    // Payment released badge
+    let releasedBadge = "";
+    if (s==="released") {
+      releasedBadge = `<div class="payment-released-badge">💰 Payment released to provider</div>`;
+    }
+
+    return `
+      <div class="job-card ${s}">
+        <div class="job-card-header">
+          <div>
+            <div class="job-card-title">🔧 ${r.service}</div>
+            <div class="job-card-provider">Provider: ${r.providerName||"—"}</div>
+          </div>
+          <span class="job-status-badge badge-${s}">${STATUS_LABELS[s]||s}</span>
+        </div>
+        <div class="job-card-body">
+          <div class="job-detail">📍 <strong>Location:</strong> ${r.location||"—"}</div>
+          ${r.preferredDate?`<div class="job-detail">📅 <strong>Date:</strong> ${r.preferredDate}</div>`:""}
+          ${r.agreedPrice?`<div class="job-detail">💰 <strong>Agreed:</strong> KSh ${Number(r.agreedPrice).toLocaleString()}</div>`:""}
+          ${r.description?`<div class="job-detail" style="grid-column:1/-1">📝 ${r.description}</div>`:""}
+        </div>
+        ${chatBtn}
+        ${negPanel}
+        ${contractBanner}
+        ${payBanner}
+        ${trackingPanel}
+        ${markDonePanel}
+        ${reviewPanel}
+        ${releasedBadge}
+      </div>`;
+  }).join("");
+}
+
+function updateStats(reqs) {
+  document.getElementById("statActive").textContent  = reqs.filter(r=>["payment_held","en_route","arrived","in_progress"].includes(r.status)).length;
+  document.getElementById("statDone").textContent    = reqs.filter(r=>r.status==="released").length;
+  document.getElementById("statTotal").textContent   = reqs.length;
+}
+
+// ── Actions ──────────────────────────────────────────────
+window.agreePrice = async function(id, price) {
+  await updateDoc(doc(db,"requests",id),{status:"agreed",agreedPrice:price,agreedAt:serverTimestamp()});
+  showToast("✅ Price agreed! Now sign the contract.");
+};
+
+window.counterOffer = async function(id) {
+  const price = document.getElementById(`counter-${id}`)?.value.trim();
+  if (!price||isNaN(price)||Number(price)<=0){showToast("Enter a valid price.");return;}
+  await updateDoc(doc(db,"requests",id),{
+    status:"negotiating", customerPrice:price, providerPrice:price,
+    priceHistory:arrayUnion({by:"customer",price,note:"Counter offer",ts:Date.now()})
+  });
+  showToast("💬 Counter offer sent.");
+};
+
+window.dropProvider = async function(id) {
+  if (!confirm("Drop this provider?")) return;
+  await updateDoc(doc(db,"requests",id),{status:"dropped",droppedAt:serverTimestamp()});
+  showToast("Provider dropped.");
+};
+
+window.markDone = async function(id) {
+  if (!confirm("Confirm the job is complete?")) return;
+  await updateDoc(doc(db,"requests",id),{status:"done",doneAt:serverTimestamp()});
+  showToast("✅ Marked as done. Please leave a review.");
+};
+
+window.selectStar = function(id, n) {
+  selectedStars = n;
+  document.querySelectorAll(`#stars-${id} .star-btn`).forEach((btn,i) => {
+    btn.classList.toggle("active", i < n);
+  });
+  const reviewBtn = document.getElementById(`review-btn-${id}`);
+  if (reviewBtn) reviewBtn.disabled = false;
+};
+
+window.submitReview = async function(requestId, providerUid) {
+  if (!selectedStars) { showToast("Please select a star rating."); return; }
+  const comment = document.getElementById(`review-text-${requestId}`)?.value.trim()||"";
+  const btn = document.getElementById(`review-btn-${requestId}`);
+  if (btn) { btn.disabled=true; btn.textContent="Submitting…"; }
+
+  // Save review
+  await updateDoc(doc(db,"requests",requestId),{
+    status:   "released",
+    reviewed: true,
+    review:   { stars:selectedStars, comment, reviewedAt:serverTimestamp() }
+  });
+
+  // Mark payment as released
+  const reqSnap = await getDoc(doc(db,"requests",requestId));
+  const paymentId = reqSnap.data()?.paymentId;
+  if (paymentId) {
+    await updateDoc(doc(db,"payments",paymentId),{
+      status:"released", releasedAt:serverTimestamp()
+    });
+  }
+
+  showToast("🎉 Review submitted! Payment released to provider.");
+};
+
+// ── Auto-release escrow after 48 hours ────────────────────────────
+// Runs on every dashboard load. Finds any jobs the provider marked
+// "done" more than 48 hours ago where the customer hasn't responded,
+// and automatically releases the payment to the provider.
+async function checkAutoRelease(customerUid) {
+  try {
+    const HOURS_48 = 48 * 60 * 60 * 1000; // 48 hours in ms
+    const cutoff   = new Date(Date.now() - HOURS_48);
+
+    // Fetch all jobs with status "done" for this customer
+    const snap = await getDocs(
+      query(
+        collection(db, "requests"),
+        where("customerUid", "==", customerUid),
+        where("status", "==", "done")
+      )
+    );
+
+    if (snap.empty) return;
+
+    let releasedCount = 0;
+
+    for (const d of snap.docs) {
+      const r = d.data();
+
+      // Get the timestamp when provider marked it done
+      const doneAt = r.doneAt?.toDate ? r.doneAt.toDate() : null;
+      if (!doneAt) continue;
+
+      // Check if 48 hours have passed
+      if (doneAt <= cutoff) {
+        // Auto-release: mark as released without a review
+        await updateDoc(doc(db, "requests", d.id), {
+          status:      "released",
+          releasedAt:  serverTimestamp(),
+          autoReleased: true,   // flag so we know it was auto not manual
+          reviewed:    false,
+        });
+
+        // Update provider stats — increment jobsDone
+        if (r.providerUid) {
+          await updateDoc(doc(db, "users", r.providerUid), {
+            jobsDone: increment(1)
+          });
+        }
+
+        releasedCount++;
+      }
+    }
+
+    if (releasedCount > 0) {
+      showToast(
+        `⏰ ${releasedCount} job${releasedCount > 1 ? "s" : ""} auto-released — ` +
+        `provider${releasedCount > 1 ? "s were" : " was"} paid after 48hrs with no response.`
+      );
+    }
+  } catch (err) {
+    // Auto-release errors are non-critical — log silently
+    console.warn("Auto-release check error:", err);
+  }
+}
+
+window.submitReview = async function(requestId, providerUid) {
+  if (!selectedStars) { showToast("Please select a star rating."); return; }
+  const comment = document.getElementById(`review-text-${requestId}`)?.value.trim()||"";
+  const btn = document.getElementById(`review-btn-${requestId}`);
+  if (btn) { btn.disabled=true; btn.textContent="Submitting…"; }
+
+  try {
+    const reqSnap = await getDoc(doc(db,"requests",requestId));
+    const reqData = reqSnap.data();
+
+    // Write review to dedicated reviews collection
+    await addDoc(collection(db,"reviews"),{
+      requestId,
+      providerUid,
+      customerUid:  currentUser.uid,
+      customerName: reqData?.customerName || "Anonymous",
+      service:      reqData?.service || "",
+      stars:        selectedStars,
+      comment,
+      createdAt:    serverTimestamp()
+    });
+
+    // Mark request released + store review snapshot
+    await updateDoc(doc(db,"requests",requestId),{
+      status:     "released",
+      reviewed:   true,
+      releasedAt: serverTimestamp(),
+      review:     { stars:selectedStars, comment, reviewedAt:serverTimestamp(), customerName: reqData?.customerName||"" }
+    });
+
+    // Recalculate provider average rating
+    const reviewsSnap = await getDocs(
+      query(collection(db,"reviews"), where("providerUid","==",providerUid))
+    );
+    const allStars = [];
+    reviewsSnap.forEach(d => allStars.push(d.data().stars));
+    const avgRating = allStars.reduce((a,b)=>a+b,0) / allStars.length;
+
+    await updateDoc(doc(db,"users",providerUid),{
+      rating:      Math.round(avgRating * 10) / 10,
+      reviewCount: allStars.length,
+      jobsDone:    increment(1)
+    });
+
+    // Release payment doc if exists
+    const paymentId = reqData?.paymentId;
+    if (paymentId) {
+      await updateDoc(doc(db,"payments",paymentId),{
+        status:"released", releasedAt:serverTimestamp()
+      });
+    }
+
+    showToast("🎉 Review submitted! Payment released to provider.");
+  } catch(err) {
+    console.error("Review error:", err);
+    if (btn) { btn.disabled=false; btn.textContent="Submit Review & Release Payment"; }
+    showToast("Something went wrong. Please try again.");
+  }
+};
+
+function showToast(msg) {
+  const t = document.getElementById("cdashToast");
+  t.textContent=msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),3500);
+}
+</script>
+
+<div class="cdash-wrapper">
+  <header class="cdash-topbar">
+    <a href="home.html" class="cdash-logo">⚡ AlphajiriServices</a>
+    <div style="display:flex;align-items:center;gap:0.75rem">
+      <div class="cdash-user">
+        <div class="cdash-avatar" id="cdashAvatar">?</div>
+        <span id="cdashUserName">Customer</span>
+      </div>
+      <button class="cdash-logout" id="cdashLogoutBtn">Log Out</button>
+    </div>
+  </header>
+
+  <aside class="cdash-sidebar">
+    <ul class="cdash-nav">
+      <li class="active"><a href="#" class="cdash-nav-link" data-section="jobs">📋 My Jobs</a></li>
+      <li><a href="#" class="cdash-nav-link" data-section="history">🕑 History</a></li>
+    </ul>
+  </aside>
+
+  <main class="cdash-main">
+    <div class="cdash-section active" id="section-jobs">
+      <div class="cdash-section-title">📋 My Job Requests</div>
+      <div class="cdash-stats">
+        <div class="cdash-stat"><div class="s-icon">⚡</div><div class="s-num" id="statActive">—</div><div class="s-lbl">Active Jobs</div></div>
+        <div class="cdash-stat"><div class="s-icon">✅</div><div class="s-num" id="statDone">—</div><div class="s-lbl">Completed</div></div>
+        <div class="cdash-stat"><div class="s-icon">📊</div><div class="s-num" id="statTotal">—</div><div class="s-lbl">Total</div></div>
+      </div>
+      <div class="job-cards" id="jobsList">
+        <div class="cdash-empty"><div class="cdash-empty-icon">⏳</div><h3>Loading…</h3></div>
+      </div>
+    </div>
+    <div class="cdash-section" id="section-history">
+      <div class="cdash-section-title">🕑 History</div>
+      <div class="cdash-empty"><div class="cdash-empty-icon">📂</div><h3>No completed jobs yet</h3><p>Your finished jobs will appear here.</p><a href="service-providers.html">Find a Provider</a></div>
+    </div>
+  </main>
+
+  <nav class="cdash-bottom-nav">
+    <a href="#" class="cdash-nav-link active" data-section="jobs"><span class="bnav-icon">📋</span>Jobs</a>
+    <a href="#" class="cdash-nav-link" data-section="history"><span class="bnav-icon">🕑</span>History</a>
+    <a href="service-providers.html"><span class="bnav-icon">🔍</span>Find Pro</a>
+  </nav>
+</div>
+
+<div class="cdash-toast" id="cdashToast"></div>
+</div>
+<script type="module" src="admin-test.js"></script>
+</body>
+</html>

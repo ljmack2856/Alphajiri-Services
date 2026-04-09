@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terms of Service | AlphajiriServices</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .legal-hero {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      padding: 4rem 1.5rem 3rem;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .legal-hero-badge {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: rgba(37,99,235,0.12); border: 1px solid rgba(37,99,235,0.25);
+      color: #93c5fd; font-size: 0.72rem; font-weight: 700;
+      padding: 0.3rem 0.9rem; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+    }
+    .legal-hero h1 {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 900; color: #f1f5f9; margin-bottom: 0.6rem;
+    }
+    .legal-hero-meta {
+      font-size: 0.82rem; color: #475569;
+    }
+
+    /* Layout */
+    .legal-layout {
+      max-width: 860px; margin: 0 auto;
+      padding: 3rem 1.5rem 5rem;
+      display: grid; grid-template-columns: 200px 1fr; gap: 3rem;
+      align-items: start;
+    }
+    @media(max-width: 720px) {
+      .legal-layout { grid-template-columns: 1fr; gap: 1.5rem; }
+      .legal-toc { position: static !important; }
+    }
+
+    /* TOC sidebar */
+    .legal-toc {
+      position: sticky; top: 80px;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.25rem;
+    }
+    .legal-toc-title {
+      font-size: 0.7rem; font-weight: 800; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.1em;
+      margin-bottom: 0.75rem;
+    }
+    .legal-toc a {
+      display: block; font-size: 0.78rem; color: var(--text-muted);
+      text-decoration: none; padding: 0.3rem 0;
+      border-left: 2px solid transparent;
+      padding-left: 0.6rem; transition: all 0.15s;
+      line-height: 1.4;
+    }
+    .legal-toc a:hover { color: var(--primary); border-left-color: var(--primary); }
+
+    /* Content */
+    .legal-content h2 {
+      font-size: 1.15rem; font-weight: 900; color: var(--text);
+      margin: 2.5rem 0 0.75rem; padding-top: 0.5rem;
+      border-top: 1px solid var(--border);
+    }
+    .legal-content h2:first-child { margin-top: 0; border-top: none; }
+    .legal-content h3 {
+      font-size: 0.95rem; font-weight: 800; color: var(--text);
+      margin: 1.25rem 0 0.5rem;
+    }
+    .legal-content p {
+      font-size: 0.9rem; color: var(--text-muted);
+      line-height: 1.75; margin-bottom: 0.85rem;
+    }
+    .legal-content ul {
+      margin: 0.5rem 0 1rem 1.25rem;
+    }
+    .legal-content ul li {
+      font-size: 0.88rem; color: var(--text-muted);
+      line-height: 1.7; margin-bottom: 0.35rem;
+    }
+    .legal-highlight {
+      background: rgba(37,99,235,0.06);
+      border: 1px solid rgba(37,99,235,0.18);
+      border-left: 3px solid var(--primary);
+      border-radius: 0 10px 10px 0;
+      padding: 0.9rem 1.1rem;
+      margin: 1rem 0;
+      font-size: 0.87rem; color: var(--text);
+      line-height: 1.6;
+    }
+    .legal-warn {
+      background: rgba(245,158,11,0.06);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-left: 3px solid #f59e0b;
+      border-radius: 0 10px 10px 0;
+      padding: 0.9rem 1.1rem;
+      margin: 1rem 0;
+      font-size: 0.87rem; color: var(--text);
+      line-height: 1.6;
+    }
+    .legal-contact-box {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.5rem;
+      margin-top: 2.5rem; text-align: center;
+    }
+    .legal-contact-box h3 { color: var(--text); margin-bottom: 0.5rem; }
+    .legal-contact-box p { font-size: 0.85rem; margin-bottom: 1rem; }
+    .legal-contact-box a {
+      display: inline-block; padding: 0.65rem 1.5rem;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff; border-radius: 8px; font-weight: 800;
+      font-size: 0.85rem; text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+ <header class="site-header" id="site-header"></header>
+  <script src="navbar.js" type="module"></script>
+  <div class="page-wrapper">
+
+<div class="legal-hero">
+  <div class="legal-hero-badge">📋 Legal</div>
+  <h1>Terms of Service</h1>
+  <div class="legal-hero-meta">Last updated: March 2026 · Effective immediately upon account creation</div>
+</div>
+
+<div class="legal-layout">
+
+  <!-- Sidebar TOC -->
+  <nav class="legal-toc">
+    <div class="legal-toc-title">Contents</div>
+    <a href="#acceptance">1. Acceptance</a>
+    <a href="#platform">2. The Platform</a>
+    <a href="#accounts">3. Accounts</a>
+    <a href="#customers">4. Customers</a>
+    <a href="#providers">5. Service Providers</a>
+    <a href="#payments">6. Payments & Escrow</a>
+    <a href="#commission">7. Commission</a>
+    <a href="#conduct">8. Conduct</a>
+    <a href="#disputes">9. Disputes</a>
+    <a href="#liability">10. Liability</a>
+    <a href="#termination">11. Termination</a>
+    <a href="#changes">12. Changes</a>
+    <a href="#contact">13. Contact</a>
+  </nav>
+
+  <!-- Main content -->
+  <div class="legal-content">
+
+    <div class="legal-highlight">
+      Welcome to AlphajiriServices. By creating an account or using our platform, you agree to these Terms of Service. Please read them carefully — they protect both you and the providers you work with.
+    </div>
+
+    <h2 id="acceptance">1. Acceptance of Terms</h2>
+    <p>By accessing or using AlphajiriServices ("the Platform", "we", "us"), you agree to be bound by these Terms of Service and our Privacy Policy. If you do not agree, do not use the platform.</p>
+    <p>These terms apply to all users including customers, service providers, and visitors.</p>
+
+    <h2 id="platform">2. What AlphajiriServices Does</h2>
+    <p>AlphajiriServices is a marketplace that connects customers ("Customers") with independent service providers ("Providers"). We facilitate introductions, negotiations, contracts, and payments — but we are not a party to the service agreement between Customer and Provider.</p>
+    <div class="legal-warn">
+      AlphajiriServices does not employ service providers. Providers are independent professionals. We are not responsible for the quality, safety, or legality of services offered.
+    </div>
+
+    <h2 id="accounts">3. Accounts & Registration</h2>
+    <p>To use the platform you must:</p>
+    <ul>
+      <li>Be at least 18 years old</li>
+      <li>Provide accurate, truthful registration information</li>
+      <li>Keep your account credentials confidential</li>
+      <li>Notify us immediately of any unauthorized use of your account</li>
+    </ul>
+    <p>You are responsible for all activity that occurs under your account.</p>
+
+    <h2 id="customers">4. Customers</h2>
+    <p>As a Customer you agree to:</p>
+    <ul>
+      <li>Provide accurate information when submitting job requests</li>
+      <li>Only request services you genuinely intend to hire for</li>
+      <li>Communicate respectfully with service providers</li>
+      <li>Confirm job completion honestly — do not withhold payment for reasons unrelated to the actual service</li>
+      <li>Leave fair, truthful reviews</li>
+    </ul>
+
+    <h2 id="providers">5. Service Providers</h2>
+    <p>As a Provider you agree to:</p>
+    <ul>
+      <li>Only offer services you are genuinely qualified and able to perform</li>
+      <li>Complete ID verification before becoming publicly listed</li>
+      <li>Respond to job requests in a timely and professional manner</li>
+      <li>Honour agreed prices — price changes after agreement are not permitted</li>
+      <li>Perform services to a professional standard</li>
+      <li>Not solicit payments outside the AlphajiriServices platform to circumvent our commission</li>
+    </ul>
+    <div class="legal-warn">
+      Providers who repeatedly receive poor reviews, cancel jobs, or are found to have submitted false ID documents will be permanently removed from the platform.
+    </div>
+
+    <h2 id="payments">6. Payments & Escrow</h2>
+    <p>All payments on AlphajiriServices are processed through our escrow system:</p>
+    <ul>
+      <li>Customers pay the agreed amount into escrow at the time of job confirmation</li>
+      <li>Funds are held securely until the Customer marks the job as complete</li>
+      <li>If the Customer does not respond within <strong>48 hours</strong> of the Provider marking the job done, payment is automatically released to the Provider</li>
+      <li>Payment is released to the Provider's AlphajiriServices balance, from which they may withdraw</li>
+    </ul>
+    <div class="legal-highlight">
+      Payments are held to protect both parties. Customers can dispute before release; once released, payments are final.
+    </div>
+
+    <h2 id="commission">7. Commission & Fees</h2>
+    <p>AlphajiriServices charges a platform commission on each completed transaction. This is deducted automatically from the Provider's payment before release:</p>
+    <ul>
+      <li>Jobs under KSh 2,000 — <strong>15%</strong></li>
+      <li>KSh 2,000 – KSh 10,000 — <strong>10%</strong></li>
+      <li>KSh 10,000 – KSh 50,000 — <strong>8%</strong></li>
+      <li>Over KSh 50,000 — <strong>5%</strong></li>
+    </ul>
+    <p>There are no fees for customers. Providers see their net amount before accepting any job.</p>
+
+    <h2 id="conduct">8. Prohibited Conduct</h2>
+    <p>You must not:</p>
+    <ul>
+      <li>Use the platform for any illegal purpose</li>
+      <li>Post false reviews or manipulate ratings</li>
+      <li>Harass, threaten, or abuse any other user</li>
+      <li>Attempt to move transactions off-platform to avoid commission</li>
+      <li>Create multiple accounts to abuse the review system</li>
+      <li>Upload malicious code or attempt to compromise platform security</li>
+    </ul>
+
+    <h2 id="disputes">9. Disputes</h2>
+    <p>If a Customer and Provider cannot resolve a dispute independently, either party may contact AlphajiriServices support. We will review evidence from both parties and make a final decision on payment release.</p>
+    <p>Our dispute decision is final and binding on both parties.</p>
+
+    <h2 id="liability">10. Limitation of Liability</h2>
+    <p>To the fullest extent permitted by Kenyan law, AlphajiriServices shall not be liable for:</p>
+    <ul>
+      <li>The quality or outcome of any service performed by a Provider</li>
+      <li>Any injury, damage, or loss arising from a service transaction</li>
+      <li>Indirect or consequential losses of any kind</li>
+    </ul>
+    <p>Our total liability shall not exceed the value of the transaction in question.</p>
+
+    <h2 id="termination">11. Termination</h2>
+    <p>We may suspend or terminate any account at our discretion if we believe these Terms have been violated. Users may close their account at any time by contacting support. Outstanding escrow balances will be settled before closure.</p>
+
+    <h2 id="changes">12. Changes to These Terms</h2>
+    <p>We may update these Terms from time to time. We will notify registered users by email of material changes. Continued use of the platform after changes constitutes acceptance of the new Terms.</p>
+
+    <h2 id="contact">13. Contact Us</h2>
+    <p>For questions about these Terms, please contact us:</p>
+    <div class="legal-contact-box">
+      <h3>📩 Questions about our Terms?</h3>
+      <p>Our team is happy to explain anything in plain language. We respond within 24 hours.</p>
+      <a href="help.html#contact">Contact Support</a>
+    </div>
+
+  </div>
+</div>
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div>
+      <h3>⚡ AlphajiriServices</h3>
+      <p>Connecting customers with trusted local service providers across Kenya.</p>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="blog.html">Blog</a></li>
+        <li><a href="find_a_job.html">Find a Job</a></li>
+        <li><a href="service-providers.html">Browse Providers</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Support</h4>
+      <ul>
+        <li><a href="help.html">Help Center</a></li>
+        <li><a href="help.html#faq">FAQs</a></li>
+        <li><a href="help.html#contact">Contact Us</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <ul>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="happiness-pledge.html">Our Pledge</a></li>
+        <li><a href="terms.html">Terms of Service</a></li>
+        <li><a href="privacy.html">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="footer-bottom">© 2026 AlphajiriServices · Built in Kenya 🇰🇪 · <a href="terms.html" style="color:#475569">Terms</a> · <a href="privacy.html" style="color:#475569">Privacy</a></p>
+</footer>
+
+</div>
+</body>
+</html>
